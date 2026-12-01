@@ -11,8 +11,8 @@ A free recipe app built around cooking frameworks. No accounts, no server, no co
 ## Install on Android
 Open the link in Chrome, tap the menu (three dots), then **Install app** or **Add to Home screen**.
 
-## Add or edit frameworks
-Open `data.js`, copy a whole `{ id: ..., slots: [...] }` block, change the id (no spaces), name, blurb and options, keep the commas, and upload the file again. Everyone gets it the next time they open the app (it can take one extra open because the app keeps a saved copy for offline use).
+## Add or edit frameworks and ingredients
+Open `data.js`; the comments at the top explain the format. Every ingredient is one line in `ingredients` (id, name, category, alternative names including Arabic). A framework slot lists ingredient ids, so Egg or Onion exist once and every framework shares them. Keep the commas, then upload the file again. Anything you add inside the app with the + button is saved on your device only.
 
 ## Your data
 Recipes, photos, plans, ticked ingredients and your own added options live on each device only. Use **Recipes > Export backup** now and then, and **Import backup** to restore on a new phone.
