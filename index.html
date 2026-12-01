@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a1e23">
+<meta name="theme-color" content="#15191a">
 <title>Framework Kitchen</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#1a1e23;--sf:#242a31;--ln:#343c45;--tx:#ebe6db;--mu:#9aa3ab;--ac:#e3b04b;--ink:#231a05;color-scheme:dark}
+:root{--bg:#15191a;--sf:#1e2527;--ln:#2f3a3c;--tx:#f1ebdd;--mu:#98a29f;--ac:#e3b04b;--ink:#231a05;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:560px;margin:0 auto;padding:12px 18px 56px}
+main{max-width:560px;margin:0 auto;padding:22px 18px 120px}
 h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
-h1{font-size:32px;line-height:1.15}
+h1{font-size:36px;line-height:1.15}
 h2{font-size:20px}
 p{margin:0}
 .sub{color:var(--mu);margin:8px 0 24px}
@@ -38,9 +38,6 @@ button{font:inherit;cursor:pointer}
 .go{background:var(--ac);color:var(--ink);border:0;border-radius:999px;padding:0 18px;min-height:44px;font-weight:600}
 .x{margin-left:8px;padding:4px;opacity:.7}
 #shuf{background:var(--tx);color:var(--bg);border:0;border-radius:8px;padding:10px 18px;min-height:44px;font-weight:600}
-nav{max-width:560px;margin:0 auto;padding:14px 18px 0;display:flex;gap:18px}
-nav a{color:var(--mu);padding:8px 0;border-bottom:2px solid transparent}
-nav a[aria-current]{color:var(--tx);border-color:var(--ac)}
 .btn,.ghost{display:inline-block;border-radius:8px;padding:10px 18px;min-height:44px;font-weight:600}
 .btn{background:var(--ac);color:var(--ink);border:0;margin:4px 0 20px}
 .ghost{background:transparent;color:var(--tx);border:1px solid var(--ln);margin-left:8px}
@@ -75,34 +72,96 @@ label.ghost{cursor:pointer}
 #cf input{width:120px;min-height:44px;background:var(--sf);color:var(--tx);border:1px solid var(--ac);border-radius:999px;padding:8px 14px;font:inherit}
 #cf .btn{margin:0}
 #cf .warn{flex:1 1 100%;margin:0}
+.srch{width:100%;min-height:48px;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:0 14px;font:inherit;margin:6px 0 12px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.cat{flex:none;background:transparent;color:var(--mu);border:1px solid var(--ln);border-radius:999px;padding:6px 14px;min-height:36px}
+.cat[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.kit{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--ac);color:var(--ink);border:0;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:600}
+.n{color:var(--mu);font:400 14px system-ui,sans-serif;margin-inline-start:8px}
+.pg{margin-top:18px}
+.pg h2{font-size:17px;display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--ln)}
+.pg h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--ln);color:var(--tx);text-align:start;padding:6px 0}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--ln);flex:none}
+.row[aria-pressed=true]{font-weight:600}
+.row[aria-pressed=true] .ck{background:var(--c);border-color:var(--c)}
+.row small{color:var(--mu);margin-inline-start:auto;font-weight:400}
+.padd{background:var(--sf);border-radius:12px;padding:14px;margin-top:18px}
+.padd p{color:var(--mu);margin-bottom:10px}
+.padd select{width:100%;min-height:44px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:0 10px;font:inherit;margin-bottom:10px}
+.padd .btn{margin:0}
+#pbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));margin-top:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--ac);color:var(--ink);border:0;border-radius:14px;padding:14px 16px;min-height:52px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.bk{background:none;border:0;font:inherit}
 #rf label{display:block;margin:0 0 16px;color:var(--mu);font-size:14px}
 #rf input:not([type=file]),#rf textarea{display:block;width:100%;margin-top:6px;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font:inherit}
 #rf input[type=file]{display:block;margin-top:6px;color:var(--tx)}
+#app>*{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#app>*{animation:none}}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:2px;background:rgba(21,25,26,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1;max-width:100px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;color:var(--mu);border-radius:10px}
+nav a span{font-size:20px;line-height:1;filter:grayscale(1);opacity:.65}
+nav a[aria-current]{color:var(--ac)}
+nav a[aria-current] span{filter:none;opacity:1}
+.list{border:0}
+.list li{background:var(--sf);border:1px solid var(--ln);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.list a{padding:16px 18px;border-bottom:0}
+.rl a{padding:12px 14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.pills span{font-size:12px;color:var(--ac);border:1px solid rgba(227,176,75,.35);border-radius:999px;padding:2px 10px}
+.today{background:linear-gradient(135deg,#2b281c,#1e2527);border:1px solid rgba(227,176,75,.4);border-radius:16px;padding:14px 16px;margin:0 0 22px}
+.today ul{list-style:none;margin:6px 0 0;padding:0}
+.today a{display:block;padding:6px 0}
+.today b{color:var(--ac);font-weight:600;margin-inline-end:8px}
+.day{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.srow select{min-height:44px;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:0 10px;font:inherit}
+.srow input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ac)}
+.meal{border-radius:0 14px 14px 0}
 </style>
 </head>
 <body>
-<nav><a href="#/" data-n="f">Frameworks</a><a href="#/pantry" data-n="p">Pantry</a><a href="#/plan" data-n="m">Plan</a><a href="#/recipes" data-n="r">Recipes</a></nav>
 <main id="app"></main>
+<nav><a href="#/" data-n="f"><span>🍳</span>Frameworks</a><a href="#/pantry" data-n="p"><span>🧺</span>Pantry</a><a href="#/plan" data-n="m"><span>📅</span>Plan</a><a href="#/recipes" data-n="r"><span>📖</span>Recipes</a><a href="#/settings" data-n="s"><span>⚙️</span>Settings</a></nav>
 <script src="data.js"></script>
 <script>
-const D = window.KITCHEN.frameworks, app = document.getElementById('app');
-let cur = null, pick = {}, adding = null, extras = {};
-try { extras = JSON.parse(localStorage.getItem('fk-extras')) || {}; } catch (e) {}
-const save = () => { try { localStorage.setItem('fk-extras', JSON.stringify(extras)); } catch (e) {} };
-const mine = i => ((extras[cur.id] || {})[i]) || [];
+const K = window.KITCHEN, app = document.getElementById('app');
+const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const sset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+// Shared ingredient catalog: built-in lines from data.js plus the user's own (saved on this device).
+const ING = {};
+K.ingredients.forEach(l => { const [id, n, c, a, s] = l.split('|'); ING[id] = { id, n, c, a: a ? a.split(',') : [], s: !!s }; });
+let customs = ls('fk-ing', []); customs.forEach(x => ING[x.id] = x);
+const saveIng = () => sset('fk-ing', customs);
+let cur = null, pick = {}, adding = null, extras = ls('fk-extras2', {});
+const save = () => sset('fk-extras2', extras);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const parse = o => {
+  const [k, t = ''] = o.split('|'), ids = k.split('+'), ns = ids.map(i => ING[i].n);
+  const base = ns[0] + ns.slice(1).map(x => ' & ' + x.toLowerCase()).join('');
+  return { ids, l: t[0] === '=' ? t.slice(1) : t[0] === '+' ? base + ' ' + t.slice(1) : t ? cap(t + ' ' + base.toLowerCase()) : base };
+};
+const D = K.frameworks.map(f => ({ ...f, slots: f.slots.map(([name, c, o]) => { const options = [], map = {}; o.split(',').forEach(x => { const p = parse(x); options.push(p.l); map[p.l] = p.ids; }); return { name, c, options, map }; }) }));
+const byName = n => (Object.values(ING).find(x => x.n === n) || {}).id;
+const idsOf = (s, l) => s.map[l] || [byName(l)];
+// Extra options for a slot: ingredients added there, plus every custom ingredient of the slot's category.
+const mineFor = (f, i) => { const s = f.slots[i], ids = new Set([...((extras[f.id] || {})[i] || []), ...Object.values(ING).filter(x => x.custom && x.c === s.c).map(x => x.id)]); return [...ids].map(id => ING[id] && ING[id].n).filter(n => n && !s.options.includes(n)); };
+const mine = i => mineFor(cur, i);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function home() {
   cur = null; document.title = 'Framework Kitchen';
   app.innerHTML = `<h1>Framework Kitchen</h1>
-  <p class="sub">Learn the formula, then cook with what you have.</p>
+  <p class="sub">Learn the formula, then cook with what you have.</p>${todayCard()}
   <ul class="list">${D.map(f => `<li><a href="#/${f.id}"><h2>${esc(f.name)}</h2>
-  <p class="fm">${f.slots.map(s => esc(s.name)).join(' + ')}</p><p>${esc(f.blurb)}</p></a></li>`).join('')}</ul>`;
+  <div class="pills">${f.slots.map(s => `<span>${esc(s.name)}</span>`).join('')}</div><p>${esc(f.blurb)}</p></a></li>`).join('')}</ul>`;
 }
 
 function detail(f) {
   cur = f; pick = {}; adding = null;
-  if (preload) { const H = lc(); f.slots.forEach((s, i) => { const o = s.options.concat(mine(i)).filter(x => H.includes(x.toLowerCase())); if (o.length) pick[i] = o; }); preload = false; } document.title = f.name + ' · Framework Kitchen';
+  if (preload) { f.slots.forEach((s, i) => { const o = s.options.concat(mine(i)).filter(x => owned(idsOf(s, x))); if (o.length) pick[i] = o; }); preload = false; } document.title = f.name + ' · Framework Kitchen';
   app.innerHTML = `<a class="back" href="#/">‹ All frameworks</a>
   <h1>${esc(f.name)}</h1><p class="sub">${esc(f.blurb)}</p>
   <section class="meal" aria-live="polite"><h2>Your meal</h2><p id="meal" dir="auto"></p><button id="shuf">Shuffle</button><button id="save2r" class="ghost">Save as recipe</button></section>
@@ -127,28 +186,29 @@ app.onclick = e => {
   if (!cur) return;
   const t = e.target, b = t.closest('.opt');
   if (b && t.dataset.r) {
-    const i = b.dataset.i, o = b.dataset.o, x = extras[cur.id][i];
-    x.splice(x.indexOf(o), 1); pick[i] = (pick[i] || []).filter(v => v !== o); save(); return slots();
+    const i = b.dataset.i, o = b.dataset.o, id = byName(o);
+    if (id && ING[id].custom) {
+      if (!confirm(`Remove “${o}” from every framework and your pantry?`)) return;
+      customs = customs.filter(x => x.id !== id); delete ING[id]; saveIng();
+      Object.values(extras).forEach(m => Object.keys(m).forEach(k => m[k] = m[k].filter(x => x !== id))); save();
+      have = have.filter(h => h !== id); sset('fk-have2', have);
+    } else if (id) { extras[cur.id][i] = extras[cur.id][i].filter(x => x !== id); save(); }
+    pick[i] = (pick[i] || []).filter(v => v !== o); return slots();
   }
-  if (b) {
-    const i = b.dataset.i, o = b.dataset.o, p = pick[i] || [];
-    pick[i] = p.includes(o) ? p.filter(v => v !== o) : [...p, o]; return slots();
-  }
+  if (b) { const i = b.dataset.i, o = b.dataset.o, p = pick[i] || []; pick[i] = p.includes(o) ? p.filter(v => v !== o) : [...p, o]; return slots(); }
   if (t.dataset.add) { adding = +t.dataset.add; return slots(); }
-  if (t.id === 'shuf') {
-    cur.slots.forEach((s, i) => { const all = [...s.options, ...mine(i)]; pick[i] = [all[Math.random() * all.length | 0]]; });
-    slots();
-  }
+  if (t.id === 'shuf') { cur.slots.forEach((s, i) => { const all = [...s.options, ...mine(i)]; pick[i] = [all[Math.random() * all.length | 0]]; }); slots(); }
 };
 
 app.onsubmit = e => {
   e.preventDefault(); if (!cur) return;
-  const i = +e.target.dataset.i, v = e.target.v.value.trim();
+  const i = +e.target.dataset.i, s = cur.slots[i], v = e.target.v.value.trim();
   if (v) {
-    const all = [...cur.slots[i].options, ...mine(i)];
-    let name = all.find(o => o.toLowerCase() === v.toLowerCase());
-    if (!name) { name = v; (extras[cur.id] = extras[cur.id] || {})[i] = mine(i).concat(v); save(); }
-    pick[i] = [...(pick[i] || []).filter(o => o !== name), name];
+    const q = v.toLowerCase();
+    let ing = Object.values(ING).find(x => norm(x.n) === norm(v) || x.a.some(a => norm(a) === norm(v)));
+    if (!ing) { ing = { id: 'u' + Date.now(), n: cap(v), c: s.c || 'other', a: [], custom: 1 }; ING[ing.id] = ing; customs.push(ing); saveIng(); }
+    if (!s.options.includes(ing.n) && !mine(i).includes(ing.n)) { const ex = (extras[cur.id] = extras[cur.id] || {}); ex[i] = [...(ex[i] || []), ing.id]; save(); }
+    pick[i] = [...(pick[i] || []).filter(o => o !== ing.n), ing.n];
   }
   adding = null; slots();
 };
@@ -166,8 +226,7 @@ let draft = null, rv = null, sv = 1, customOpen = false, edId = null, edAt = 0, 
 async function recipes() {
   cur = null; const rs = (await all()).sort((a, b) => b.at - a.at);
   app.innerHTML = `<h1>Recipes</h1><p class="sub">Your recipes are stored on this device.</p><a class="btn" href="#/r/new">New recipe</a>
-  <ul class="list rl">${rs.map(r => `<li><a href="#/r/${r.id}">${r.photo ? `<img src="${r.photo}" alt="">` : '<span class="ph"></span>'}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}</p></div></a></li>`).join('') || '<li class="empty">No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.</li>'}</ul>
-  <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p><button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>`;
+  <ul class="list rl">${rs.map(r => `<li><a href="#/r/${r.id}">${r.photo ? `<img src="${r.photo}" alt="">` : '<span class="ph"></span>'}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}</p></div></a></li>`).join('') || '<li class="empty">No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.</li>'}</ul>`;
 }
 
 async function recipe(id) {
@@ -228,44 +287,88 @@ app.addEventListener('input', e => {
 });
 
 // ---- Pantry, planner, backup ----
-const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const sset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let have = ls('fk-have', []), plan = ls('fk-plan', {}), preload = false, padd = null;
-const lc = () => have.map(h => h.toLowerCase());
-const ingredients = () => [...new Set(D.flatMap(f => f.slots.flatMap(s => s.options)).concat(Object.values(extras).flatMap(o => Object.values(o).flat())))].sort((a, b) => a.localeCompare(b));
+let have = ls('fk-have2', []), plan = ls('fk-plan', {}), preload = false, padd = null;
+let pq = '', pcat = '', pres = false, prs = [];
+const owned = ids => ids.every(id => have.includes(id) || (staples && ING[id] && ING[id].s));
+const CC = { pro: '#c8553d', veg: '#6b9a4f', grain: '#c9a45c', dairy: '#e6d29a', fruit: '#8e5a8c', sauce: '#d9822b', herb: '#5fb59a', other: '#7d8a94' };
+
+function calc() {
+  const names = have.flatMap(id => ING[id] ? [ING[id].n, ...ING[id].a] : []).map(x => x.toLowerCase());
+  const fw = D.map(f => { const miss = f.slots.filter((s, i) => !s.options.concat(mineFor(f, i)).some(l => owned(idsOf(s, l)))); return { f, miss, n: f.slots.length - miss.length }; }).filter(x => x.n);
+  const rr = prs.map(r => { const L = lines(r.ingredients); return { r, t: L.length, n: L.filter(l => names.some(h => l.toLowerCase().includes(h))).length }; }).filter(x => x.n).sort((a, b) => b.n / b.t - a.n / a.t);
+  return { fw, rr };
+}
 
 async function pantry() {
-  cur = null; const rs = await all(), H = lc();
-  const fw = D.map(f => { const miss = f.slots.filter((s, i) => !s.options.concat((extras[f.id] || {})[i] || []).some(o => H.includes(o.toLowerCase()))); return { f, miss, n: f.slots.length - miss.length }; })
-    .filter(x => x.n).sort((a, b) => b.n / b.f.slots.length - a.n / a.f.slots.length);
-  const rr = rs.map(r => { const L = lines(r.ingredients); return { r, t: L.length, n: L.filter(l => H.some(h => l.toLowerCase().includes(h))).length }; })
-    .filter(x => x.n).sort((a, b) => b.n / b.t - a.n / a.t);
-  app.innerHTML = `<h1>Use what I have</h1><p class="sub">Tick what’s in your kitchen. What you can cook rises to the top.</p>
-  <div class="opts">${ingredients().map(o => `<button class="opt" data-h="${esc(o)}" aria-pressed="${H.includes(o.toLowerCase())}" dir="auto">${esc(o)}</button>`).join('')}</div>
-  ${have.length ? `<button class="ghost nm" data-hclear="1">Clear all</button>
-  <h2 class="gap">Frameworks you can cook</h2><ul class="list">${fw.map(x => `<li><a href="#/${x.f.id}" data-pre="1"><h2>${esc(x.f.name)}</h2><p class="fm">${x.n} of ${x.f.slots.length} slots covered</p><p>${x.miss.length ? 'Missing: ' + x.miss.map(s => esc(s.name)).join(', ') : 'Everything covered'}</p></a></li>`).join('') || '<li class="empty">Nothing matches yet.</li>'}</ul>
-  ${rr.length ? `<h2 class="gap">Your recipes</h2><ul class="list rl">${rr.map(x => `<li><a href="#/r/${x.r.id}"><div><h2 dir="auto">${esc(x.r.title)}</h2><p>${x.n} of ${x.t} ingredients</p></div></a></li>`).join('')}</ul>` : ''}` : ''}`;
+  cur = null; prs = await all().catch(() => []);
+  if (pres) return results();
+  app.innerHTML = `<h1>Pantry</h1><p class="sub">Tick what you have. Search by name or category.</p>
+  <div id="pk"></div>
+  <input id="pq" type="search" class="srch" dir="auto" placeholder="Search: egg, protein, بيض…" value="${esc(pq)}" autocomplete="off" aria-label="Search ingredients">
+  <div class="cats">${[['', 'All'], ...K.categories].map(([c, n]) => `<button class="cat" data-pc="${c}" aria-pressed="${pcat === c}">${n}</button>`).join('')}</div>
+  <div id="pl"></div><div id="pbar"></div>`;
+  plist();
 }
+
+function plist() {
+  const cn = Object.fromEntries(K.categories), T = norm(pq).split(' ').filter(Boolean), q = T.length, hay = x => norm([x.n, ...x.a, cn[x.c] || ''].join(' '));
+  const items = Object.values(ING).filter(x => (!staples || !x.s) && (!pcat || x.c === pcat) && (!q || T.every(t => hay(x).includes(t)))).sort((a, b) => a.n.localeCompare(b.n));
+  const nq = norm(pq), exact = Object.values(ING).some(x => norm(x.n) === nq || x.a.some(a => norm(a) === nq));
+  const hv = have.filter(id => ING[id]);
+  document.getElementById('pk').innerHTML = `<h2>In my kitchen<span class="n">${hv.length}</span></h2>` + (hv.length
+    ? `<div class="kit">${hv.map(id => `<button class="chip" data-h="${id}" dir="auto">${esc(ING[id].n)} <span aria-hidden="true">×</span></button>`).join('')}</div><button class="ghost nm" data-hclear="1">Clear all</button>`
+    : '<p class="sub">Nothing ticked yet.</p>');
+  const row = x => { const al = q && !T.every(t => norm(x.n).includes(t)) ? (x.a.find(a => T.every(t => norm(a).includes(t))) || x.a.find(a => T.some(t => norm(a).includes(t)))) : '';
+    return `<button class="row" data-h="${x.id}" aria-pressed="${have.includes(x.id)}"><span class="ck"></span><span dir="auto">${esc(x.n)}</span>${al ? `<small dir="auto">${esc(al)}</small>` : ''}</button>`; };
+  const add = q && !exact ? `<form id="padd" class="padd"><p>${items.length ? 'Not in the list?' : 'No match.'} Add “${esc(pq.trim())}” as a new ingredient:</p><select name="c" aria-label="Category">${K.categories.map(([c, n]) => `<option value="${c}"${c === (pcat || 'other') ? ' selected' : ''}>${n}</option>`).join('')}</select><button class="btn">Add to pantry</button></form>` : '';
+  document.getElementById('pl').innerHTML = K.categories.map(([cid, name]) => { const it = items.filter(x => x.c === cid);
+    return it.length ? `<section class="pg" style="--c:${CC[cid] || CC.other}"><h2><i></i>${name}<span class="n">${it.length}</span></h2>${it.map(row).join('')}</section>` : ''; }).join('') + add;
+  const { fw, rr } = calc(), a = fw.filter(x => !x.miss.length).length, b = rr.filter(x => x.n === x.t).length;
+  document.getElementById('pbar').innerHTML = have.length ? `<button class="bar" data-pres="1"><span>${a} framework${a === 1 ? '' : 's'} · ${b} recipe${b === 1 ? '' : 's'} ready</span><b>See what to cook ›</b></button>` : '';
+}
+
+function results() {
+  const { fw, rr } = calc(), full = fw.filter(x => !x.miss.length), part = fw.filter(x => x.miss.length).sort((a, b) => b.n / b.f.slots.length - a.n / a.f.slots.length);
+  const card = x => `<li><a href="#/${x.f.id}" data-pre="1"><h2>${esc(x.f.name)}</h2><p class="fm">${x.n} of ${x.f.slots.length} slots covered</p>${x.miss.length ? `<p>Missing: ${x.miss.map(s => esc(s.name)).join(', ')}</p>` : ''}</a></li>`;
+  app.innerHTML = `<button class="back bk" data-pres="0">‹ Back to pantry</button><h1>What you can cook</h1><p class="sub">Based on ${have.length} ingredient${have.length === 1 ? '' : 's'} in your kitchen.</p>
+  <h2 class="gap">Ready to cook</h2>${full.length ? `<ul class="list">${full.map(card).join('')}</ul>` : '<p class="sub">No framework is fully covered yet.</p>'}
+  ${part.length ? `<h2 class="gap">Almost there</h2><ul class="list">${part.map(card).join('')}</ul>` : ''}
+  ${rr.length ? `<h2 class="gap">Your recipes</h2><ul class="list rl">${rr.map(x => `<li><a href="#/r/${x.r.id}"><div><h2 dir="auto">${esc(x.r.title)}</h2><p>${x.n} of ${x.t} ingredients</p></div></a></li>`).join('')}</ul>` : ''}`;
+  scrollTo(0, 0);
+}
+
+app.addEventListener('input', e => { if (e.target.id === 'pq') { pq = e.target.value; plist(); } });
+app.addEventListener('submit', e => {
+  if (e.target.id !== 'padd') return; e.preventDefault();
+  const v = pq.trim(); if (!v) return;
+  const ing = { id: 'u' + Date.now(), n: cap(v), c: e.target.elements.c.value, a: [], custom: 1 };
+  ING[ing.id] = ing; customs.push(ing); saveIng(); have.push(ing.id); sset('fk-have2', have);
+  pq = ''; document.getElementById('pq').value = ''; plist();
+});
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 async function planner() {
   cur = null; const rs = (await all()).sort((a, b) => b.at - a.at);
   app.innerHTML = `<h1>Meal plan</h1><p class="sub">Your week, repeated. Add recipes or frameworks to a day.</p>
-  ${DAYS.map((d, i) => `<section class="day"><h2>${d}</h2><ul class="plist">${(plan[i] || []).map((e, j) => `<li><a href="#/${e.k === 'r' ? 'r/' : ''}${e.id}" dir="auto"><b>${e.m}</b>${esc(e.n)}</a><button class="x2" data-pd="${i}.${j}" aria-label="Remove">×</button></li>`).join('')}</ul>
+  ${order().map(i => `<section class="day"><h2>${DAYS[i]}${i === todayIdx() ? '<span class="n">Today</span>' : ''}</h2><ul class="plist">${(plan[i] || []).map((e, j) => `<li><a href="#/${e.k === 'r' ? 'r/' : ''}${e.id}" dir="auto"><b>${e.m}</b>${esc(e.n)}</a><button class="x2" data-pd="${i}.${j}" aria-label="Remove">×</button></li>`).join('')}</ul>
   ${padd === i ? `<form class="pf" data-d="${i}"><select name="m" aria-label="Meal">${MEALS.map(m => `<option>${m}</option>`).join('')}</select><select name="it" aria-label="Item">${rs.length ? `<optgroup label="Your recipes">${rs.map(r => `<option value="r:${r.id}">${esc(r.title)}</option>`).join('')}</optgroup>` : ''}<optgroup label="Frameworks">${D.map(f => `<option value="f:${f.id}">${esc(f.name)}</option>`).join('')}</optgroup></select><button class="btn">Add</button></form>` : `<button class="ghost nm" data-pa="${i}">Add meal</button>`}</section>`).join('')}
   <button class="ghost nm" data-pclear="1">Clear week</button>`;
 }
 
 async function exportAll() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', recipes: await all(), extras, have, plan })], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', v: 2, recipes: await all(), ing: customs, extras, have, plan })], { type: 'application/json' }));
   a.download = 'framework-kitchen-backup.json'; a.click();
 }
 async function importAll(file) {
   try {
     const d = JSON.parse(await file.text()); if (d.app !== 'framework-kitchen') throw 0;
     for (const r of d.recipes || []) await put(r);
-    extras = d.extras || extras; have = d.have || have; plan = d.plan || plan; save(); sset('fk-have', have); sset('fk-plan', plan);
+    if (d.v === 2) {
+      (d.ing || []).forEach(x => { if (!ING[x.id]) { ING[x.id] = x; customs.push(x); } });
+      extras = d.extras || extras; have = d.have || have; saveIng(); save(); sset('fk-have2', have);
+    }
+    plan = d.plan || plan; sset('fk-plan', plan);
     alert('Backup restored.'); recipes();
   } catch (e) { alert('That file is not a Framework Kitchen backup.'); }
 }
@@ -273,8 +376,10 @@ async function importAll(file) {
 app.addEventListener('click', async e => {
   const t = e.target;
   if (t.closest('a[data-pre]')) preload = true;
-  if (t.dataset.h) { const o = t.dataset.h.toLowerCase(), y = scrollY; have = lc().includes(o) ? have.filter(h => h.toLowerCase() !== o) : [...have, t.dataset.h]; sset('fk-have', have); await pantry(); scrollTo(0, y); }
-  if (t.dataset.hclear) { have = []; sset('fk-have', have); pantry(); }
+  const hb = t.closest('[data-h]'); if (hb) { const id = hb.dataset.h; have = have.includes(id) ? have.filter(h => h !== id) : [...have, id]; sset('fk-have2', have); plist(); }
+  if (t.dataset.hclear) { have = []; sset('fk-have2', have); plist(); }
+  if (t.dataset.pc !== undefined) { pcat = t.dataset.pc; document.querySelectorAll('.cat').forEach(c => c.setAttribute('aria-pressed', c.dataset.pc === pcat)); plist(); }
+  const pr = t.closest('[data-pres]'); if (pr) { pres = pr.dataset.pres === '1'; pantry(); }
   if (t.dataset.pa) { padd = +t.dataset.pa; planner(); }
   if (t.dataset.pd) { const [i, j] = t.dataset.pd.split('.'); plan[i].splice(j, 1); sset('fk-plan', plan); planner(); }
   if (t.dataset.pclear && confirm('Clear the whole week?')) { plan = {}; sset('fk-plan', plan); planner(); }
@@ -287,15 +392,43 @@ app.addEventListener('submit', e => {
 });
 app.addEventListener('change', e => { if (e.target.id === 'imp' && e.target.files[0]) importAll(e.target.files[0]); });
 
+// ---- Settings, Today card, starter recipes, smarter search ----
+const norm = s => s.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').split(/\s+/).map(w => /^[a-z]{4,}s$/.test(w) && !w.endsWith('ss') ? w.slice(0, -1) : w).join(' ').trim();
+let weekStart = ls('fk-ws', 0), staples = ls('fk-st', true);
+const todayIdx = () => (new Date().getDay() + 6) % 7;
+const order = () => [...Array(7).keys()].map(k => (weekStart + k) % 7);
+const todayCard = () => { const te = plan[todayIdx()] || []; return te.length ? `<section class="today"><h2>Today<span class="n">${DAYS[todayIdx()]}</span></h2><ul>${te.map(e => `<li><a href="#/${e.k === 'r' ? 'r/' : ''}${e.id}" dir="auto"><b>${e.m}</b>${esc(e.n)}</a></li>`).join('')}</ul></section>` : ''; };
+
+function settingsView() {
+  cur = null;
+  app.innerHTML = `<h1>Settings</h1><p class="sub">Everything here is stored on this device.</p>
+  <div class="srow"><label for="ws">Week starts on</label><select id="ws">${DAYS.map((d, i) => `<option value="${i}"${i === weekStart ? ' selected' : ''}>${d}</option>`).join('')}</select></div>
+  <div class="srow"><label for="st">Treat salt, pepper and olive oil as always in my kitchen</label><input type="checkbox" id="st"${staples ? ' checked' : ''}></div>
+  <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
+  <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
+  <p class="sub gap">Framework Kitchen v2.0</p>`;
+}
+app.addEventListener('change', e => {
+  if (e.target.id === 'ws') { weekStart = +e.target.value; sset('fk-ws', weekStart); }
+  if (e.target.id === 'st') { staples = e.target.checked; sset('fk-st', staples); }
+});
+
+async function seed() {
+  const done = ls('fk-seeded', []);
+  for (const r of K.recipes || []) if (!done.includes(r.id)) { await put({ ...r, at: Date.now() }); done.push(r.id); }
+  sset('fk-seeded', done);
+}
+
 function route() {
   const [a, b, c] = location.hash.slice(2).split('/');
-  const key = { recipes: 'r', r: 'r', pantry: 'p', plan: 'm' }[a] || 'f';
+  if (a !== 'pantry') { pres = false; pq = ''; pcat = ''; }
+  const key = { recipes: 'r', r: 'r', pantry: 'p', plan: 'm', settings: 's' }[a] || 'f';
   document.querySelectorAll('nav a').forEach(l => l.toggleAttribute('aria-current', l.dataset.n === key));
   const f = D.find(x => x.id === a);
-  const go = a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : recipe(b)) : (f ? detail(f) : home());
+  const go = a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : recipe(b)) : (f ? detail(f) : home());
   Promise.resolve(go).then(() => scrollTo(0, 0)).catch(() => { app.innerHTML = '<p class="sub">Saving isn’t available in this browser mode. Open the app in a normal browser window.</p>'; });
 }
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route); seed().catch(() => {}).then(route);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
