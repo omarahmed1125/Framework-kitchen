@@ -142,6 +142,15 @@ nav a[aria-current] span{filter:none;opacity:1}
 .steps{list-style:none;padding-inline-start:0;counter-reset:st}
 .steps li:not(.sec){counter-increment:st;display:flex;gap:10px}
 .steps li:not(.sec)::before{content:counter(st) '.';color:var(--ac);font-weight:600;min-width:1.5em}
+.subr{list-style:none;margin-inline-start:-22px}
+.subr summary{cursor:pointer;color:var(--ac);padding:4px 0}
+.subr details>a{display:inline-block;margin:6px 0 2px}
+.subr .ing{margin:6px 0}
+.miss{color:var(--mu);list-style:none;margin-inline-start:-22px}
+.vf{position:relative;padding-top:56.25%;margin:10px 0}
+.vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+.vlink{display:inline-block;margin:0 0 14px}
+.shr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -234,24 +243,29 @@ const all = () => tx('readonly', s => s.getAll()), one = id => tx('readonly', s 
 const shrink = file => new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL('image/jpeg', .8)); }; im.src = URL.createObjectURL(file); });
 const fmt = n => String(Math.round(n * 100) / 100);
 const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
-const scaleLine = (l, k) => k === 1 ? l : l.replace(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/, q => fmt(q.split(/\s+/).reduce((t, p) => t + (p.includes('/') ? p.split('/')[0] / p.split('/')[1] : +p), 0) * k));
+const NUM = '\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?';
+const nval = q => q.trim().split(/\s+/).reduce((t, p) => t + (p.includes('/') ? p.split('/')[0] / p.split('/')[1] : +p), 0);
+// Scales a leading amount or range ("2 to 3", "1/2") and weight/volume amounts in brackets ("(about 2 lb)"), but not sizes like "(12 inch)".
+const scaleLine = (l, k) => k === 1 ? l : l
+  .replace(new RegExp('^(' + NUM + ')(?:(\\s*(?:to|-)\\s*)(' + NUM + '))?'), (m, x, sep, y) => fmt(nval(x) * k) + (y ? sep + fmt(nval(y) * k) : ''))
+  .replace(new RegExp('\\((about\\s+|~)?(' + NUM + ')(\\s*(?:g|kg|ml|l|oz|lbs?|cups?|tbsp|tsp)\\b)', 'gi'), (m, pre, x, unit) => '(' + (pre || '') + fmt(nval(x) * k) + unit);
 let edFav = false, draft = null, rv = null, sv = 1, customOpen = false, edId = null, edAt = 0, edPhoto = '';
 
 async function recipe(id) {
   cur = null; rv = await one(id); if (!rv) { location.hash = '#/recipes'; return; }
-  sv = rv.servings; customOpen = false; showRecipe();
+  rmap = Object.fromEntries((await all()).map(x => [x.id, x])); sv = rv.servings; customOpen = false; showRecipe();
 }
 
 function showRecipe() {
   const r = rv, k = sv / r.servings;
   app.innerHTML = `<a class="back" href="#/recipes">‹ Recipes</a>${r.photo ? `<img class="hero" src="${r.photo}" alt="">` : ''}
   <div class="ttl"><h1 dir="auto">${esc(r.title)}</h1><button class="star big" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></div>${(r.tags || []).length ? `<div class="pills">${r.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
-  <div class="scale"><span>Servings</span><div class="stepper"><button data-sv="-1" aria-label="Fewer servings">−</button><b>${fmt(sv)}</b><button data-sv="1" aria-label="More servings">+</button></div><button class="ghost" data-cu="1">Custom amount</button></div>
+  ${videoBlock(r)}<div class="scale"><span>Servings</span><div class="stepper"><button data-sv="-1" aria-label="Fewer servings">−</button><b>${fmt(sv)}</b><button data-sv="1" aria-label="More servings">+</button></div><button class="ghost" data-cu="1">Custom amount</button></div>
   ${customOpen ? `<form id="cf"><input name="cs" type="number" step="any" min="0.01" max="999" inputmode="decimal" required value="${fmt(sv)}" aria-label="Custom servings"><button class="btn">Set</button><p class="warn">Custom amounts can give impossible measurements, such as 0.6 of a whole egg.</p></form>` : ''}
-  <h2>Ingredients</h2><ul class="ing">${lines(r.ingredients).map(l => l[0] === '#' ? `<li class="sec" dir="auto">${esc(l.replace(/^#+\s*/, ''))}</li>` : `<li dir="auto">${esc(scaleLine(l, k))}</li>`).join('')}</ul>
+  <h2>Ingredients</h2><ul class="ing">${lines(r.ingredients).map(l => ingLine(l, k, 0)).join('')}</ul>
   ${r.steps.trim() ? `<h2>Steps</h2><ol class="steps">${lines(r.steps).map(l => l[0] === '#' ? `<li class="sec" dir="auto">${esc(l.replace(/^#+\s*/, ''))}</li>` : `<li dir="auto">${esc(l)}</li>`).join('')}</ol>` : ''}
   ${r.notes.trim() ? `<h2>Notes</h2><p dir="auto" class="notes">${esc(r.notes)}</p>` : ''}
-  <a class="btn" href="#/r/${r.id}/edit">Edit recipe</a>`;
+  <a class="btn" href="#/r/${r.id}/edit">Edit recipe</a>${sharePanel()}`;
   const ci = document.querySelector('#cf input'); if (ci) { ci.focus(); ci.select(); }
 }
 
@@ -260,15 +274,17 @@ async function editor(id) {
   const r = nw ? (draft || { servings: 2, title: '', ingredients: '', steps: '', notes: '' }) : await one(id);
   if (!r) { location.hash = '#/recipes'; return; }
   draft = null; edId = nw ? null : r.id; edAt = r.at || 0; edPhoto = r.photo || ''; edFav = !!r.fav;
-  const known = [...new Set([...BASE_TAGS, ...(await all().catch(() => [])).flatMap(x => x.tags || [])])];
+  edList = await all().catch(() => []); const known = [...new Set([...BASE_TAGS, ...edList.flatMap(x => x.tags || [])])];
   app.innerHTML = `<a class="back" href="#/recipes">‹ Recipes</a><h1>${nw ? 'New recipe' : 'Edit recipe'}</h1>
   ${nw ? '<details class="paste"><summary>Paste a recipe to fill the form</summary><textarea id="pt" rows="6" dir="auto" placeholder="Paste the recipe text here"></textarea><button type="button" class="ghost nm" id="pfill">Fill the form</button></details>' : ''}
   <form id="rf">
   <label>Title<input name="t" dir="auto" required maxlength="80" value="${esc(r.title)}"></label>
   <label>Tags (comma separated)<input name="tg" dir="auto" value="${esc((r.tags || []).join(', '))}" placeholder="quick, budget, high-protein"></label><div class="cats tgs">${known.map(t => `<button type="button" class="cat" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <label>Photo${edPhoto ? ' (pick a new one to replace it)' : ''}<input type="file" name="p" accept="image/*"></label>
+  <label>Video link (YouTube or any web page)<input name="vd" dir="ltr" value="${esc(r.video || '')}" placeholder="https://"></label>
   <label>Servings (a whole number, or a number ending in .5)<input name="s" type="number" step="any" min="0.5" max="50" required inputmode="decimal" value="${r.servings}"></label>
   <label>Ingredients, one per line (start with a number to let it scale)<textarea name="i" rows="6" dir="auto">${esc(r.ingredients)}</textarea></label>
+  <details class="paste"><summary>Use another recipe as an ingredient</summary><input id="nq" type="search" class="srch" dir="auto" placeholder="Search your recipes" autocomplete="off"><div id="nres"></div><p class="more">It adds a line like “@id x1 Title”. Change x1 to x0.5 for half a batch, or x2 for two.</p></details>
   <label>Steps, one per line<textarea name="st" rows="6" dir="auto">${esc(r.steps)}</textarea></label>
   <label>Notes<textarea name="n" rows="3" dir="auto">${esc(r.notes)}</textarea></label>
   <button class="btn">Save recipe</button>${nw ? '' : '<button type="button" class="ghost" data-del="1">Delete recipe</button>'}</form>`;
@@ -276,7 +292,9 @@ async function editor(id) {
 
 async function saveRecipe(f) {
   const v = n => f.elements[n].value, file = f.elements.p.files[0];
-  const r = { id: edId || 'r' + Date.now(), at: edAt || Date.now(), title: v('t').trim(), servings: +v('s') || 1, ingredients: v('i'), steps: v('st'), notes: v('n'), tags: parseTags(v('tg')), fav: edFav, photo: file ? await shrink(file) : edPhoto };
+  const r = { id: edId || 'r' + Date.now(), at: edAt || Date.now(), title: v('t').trim(), servings: +v('s') || 1, ingredients: v('i'), steps: v('st'), notes: v('n'), tags: parseTags(v('tg')), fav: edFav, video: cleanUrl(v('vd')), photo: file ? await shrink(file) : edPhoto };
+  const map = Object.fromEntries((await all()).map(x => [x.id, x])); map[r.id] = r;
+  if (loops(r.id, map)) { alert('Those recipes would include each other in a loop. Remove the recipe you just added.'); return; }
   await put(r); location.hash = '#/r/' + r.id;
 }
 
@@ -285,7 +303,10 @@ app.addEventListener('click', async e => {
   if (t.id === 'save2r' && cur) { draft = { servings: 2, title: cur.name, ingredients: cur.slots.flatMap((s, i) => pick[i] || []).join('\n'), steps: '', notes: '' }; location.hash = '#/r/new'; }
   if (t.dataset.sv) { sv = Math.max(Math.min(sv, 1), sv + +t.dataset.sv); showRecipe(); }
   if (t.dataset.cu) { customOpen = !customOpen; showRecipe(); }
-  if (t.dataset.del && confirm('Delete this recipe?')) { await del(edId); location.hash = '#/recipes'; }
+  if (t.dataset.del) {
+    const used = (await all()).filter(x => x.id !== edId && x.ingredients.split('\n').some(l => l.startsWith('@' + edId + ' ') || l === '@' + edId));
+    if (confirm(used.length ? 'This recipe is used inside: ' + used.map(x => x.title).join(', ') + '. Delete it anyway?' : 'Delete this recipe?')) { await del(edId); location.hash = '#/recipes'; }
+  }
 });
 app.addEventListener('submit', e => {
   if (e.target.id === 'rf') { e.preventDefault(); saveRecipe(e.target); }
@@ -306,7 +327,7 @@ const CC = { pro: '#c8553d', veg: '#6b9a4f', grain: '#c9a45c', dairy: '#e6d29a',
 function calc() {
   const names = have.flatMap(id => ING[id] ? [ING[id].n, ...ING[id].a] : []).map(x => x.toLowerCase());
   const fw = D.map(f => { const miss = f.slots.filter((s, i) => !s.options.concat(mineFor(f, i)).some(l => owned(idsOf(s, l)))); return { f, miss, n: f.slots.length - miss.length }; }).filter(x => x.n);
-  const rr = prs.map(r => { const L = lines(r.ingredients).filter(l => l[0] !== '#'); return { r, t: L.length, n: L.filter(l => names.some(h => l.toLowerCase().includes(h))).length }; }).filter(x => x.n).sort((a, b) => b.n / b.t - a.n / a.t);
+  const rmapP = Object.fromEntries(prs.map(x => [x.id, x])); const rr = prs.map(r => { const L = flatLines(r, rmapP); return { r, t: L.length, n: L.filter(l => names.some(h => l.toLowerCase().includes(h))).length }; }).filter(x => x.n).sort((a, b) => b.n / b.t - a.n / a.t);
   return { fw, rr };
 }
 
@@ -459,7 +480,7 @@ function flist() {
 async function recipes() {
   cur = null; prsAll = (await all()).sort((a, b) => b.at - a.at);
   const tags = [...new Set(prsAll.flatMap(r => r.tags || []))].sort();
-  app.innerHTML = `<h1>Recipes</h1><p class="sub">Your recipes are stored on this device.</p><a class="btn" href="#/r/new">New recipe</a>
+  app.innerHTML = `<h1>Recipes</h1><p class="sub">Your recipes are stored on this device.</p><a class="btn" href="#/r/new">New recipe</a><label class="ghost">Import recipe<input type="file" id="irf" accept=".json,application/json" hidden></label>
   <input id="rq" type="search" class="srch" dir="auto" placeholder="Search recipes or ingredients" value="${esc(rq)}" aria-label="Search recipes">
   <div class="cats">${[['', 'All'], ['*fav', '★ Favorites'], ...tags.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-rt="${esc(c)}" aria-pressed="${rtag === c}">${esc(n)}</button>`).join('')}</div>
   <ul class="list rl" id="rlist"></ul>`;
@@ -542,13 +563,122 @@ app.addEventListener('click', e => {
   if (t.closest('[data-note]')) { const v = box.querySelector('.pin').value.trim(); if (v) addPlan(box.dataset.d, m, 'n', '', v); }
 });
 
+// ---- v2.1b: nested recipes, sharing and video ----
+let rmap = {}, edList = [], pend = null;
+const refOf = l => { const m = l.match(/^@(\S+)(?:\s+x\s*([\d.\/]+))?/i); return m ? { id: m[1], b: m[2] ? nval(m[2]) : 1 } : null; };
+function ingLine(l, k, d) {
+  if (l[0] === '#') return `<li class="sec" dir="auto">${esc(l.replace(/^#+\s*/, ''))}</li>`;
+  if (l[0] !== '@') return `<li dir="auto">${esc(scaleLine(l, k))}</li>`;
+  const m = refOf(l), sub = m && rmap[m.id];
+  if (!sub) return `<li class="miss" dir="auto">${esc(l.replace(/^@\S+\s*(x\s*[\d.\/]+)?\s*/i, '') || 'A recipe that is no longer in your library')}</li>`;
+  const b = m.b * k;
+  return `<li class="subr"><details><summary dir="auto">${fmt(b)} × ${esc(sub.title)}</summary>${d < 3 ? `<ul class="ing">${lines(sub.ingredients).map(x => ingLine(x, b, d + 1)).join('')}</ul>` : ''}<a href="#/r/${sub.id}">Open recipe ›</a></details></li>`;
+}
+function flatLines(r, map, d = 0) { return lines(r.ingredients).flatMap(l => { if (l[0] === '#') return []; if (l[0] !== '@') return [l]; const m = refOf(l), s = m && map[m.id]; return s && d < 3 ? flatLines(s, map, d + 1) : []; }); }
+function reach(from, target, map, seen) {
+  const r = map[from]; if (!r) return false;
+  for (const l of lines(r.ingredients)) { const m = l[0] === '@' && refOf(l); if (!m) continue; if (m.id === target) return true; if (!seen.has(m.id)) { seen.add(m.id); if (reach(m.id, target, map, seen)) return true; } }
+  return false;
+}
+const loops = (id, map) => reach(id, id, map, new Set());
+
+const cleanUrl = u => /^https?:\/\/\S+$/i.test(u.trim()) ? u.trim() : '';
+function ytId(u) {
+  const m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); if (!m) return null;
+  const t = u.match(/[?&#](?:t|start)=(\d+)/); return { id: m[1], t: t ? t[1] : '' };
+}
+const videoBlock = r => {
+  if (!r.video) return ''; const y = ytId(r.video);
+  return y ? `<details class="paste vid"><summary>▶ Watch the video</summary><div class="vf"><iframe src="https://www.youtube-nocookie.com/embed/${y.id}${y.t ? '?start=' + y.t : ''}" title="Recipe video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="more">Needs an internet connection. <a href="${esc(r.video)}" target="_blank" rel="noopener">Open on YouTube ›</a></p></details>`
+    : `<a class="ghost nm vlink" href="${esc(r.video)}" target="_blank" rel="noopener">▶ Watch the video</a>`;
+};
+
+const sharePanel = () => `<details class="paste"><summary>Share this recipe</summary><div class="shr"><button class="ghost nm" data-sh="text">Send as text</button><button class="ghost nm" data-sh="link">Share a link</button><button class="ghost nm" data-sh="file">Share a file with the photo</button></div><p class="more" id="shmsg"></p></details>`;
+function bundleOf(r, map, out = {}) { out[r.id] = r; lines(r.ingredients).forEach(l => { const m = l[0] === '@' && refOf(l); if (m && map[m.id] && !out[m.id]) bundleOf(map[m.id], map, out); }); return Object.values(out); }
+function recipeText(r, map) {
+  const out = [r.title, 'Serves ' + r.servings, '', 'Ingredients'];
+  const dump = (rec, d, k) => {
+    const later = [];
+    lines(rec.ingredients).forEach(l => {
+      if (l[0] === '#') out.push('', l.replace(/^#+\s*/, '') + ':');
+      else if (l[0] === '@') later.push(l);
+      else out.push('- ' + scaleLine(l, k));
+    });
+    later.forEach(l => { const m = refOf(l), s = map[m.id]; if (s && d < 3) { out.push('', s.title + ' (' + fmt(m.b * k) + ' batch):'); dump(s, d + 1, k * m.b); } });
+  };
+  dump(r, 0, 1); out.push('', 'Steps'); let n = 0;
+  lines(r.steps).forEach(l => l[0] === '#' ? out.push('', l.replace(/^#+\s*/, '') + ':') : out.push(++n + '. ' + l));
+  if (r.notes && r.notes.trim()) out.push('', 'Notes', r.notes.trim());
+  if (r.video) out.push('', 'Video: ' + r.video);
+  out.push('', 'Shared from Framework Kitchen'); return out.join('\n');
+}
+const b64u = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function pack(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj)); if (!window.CompressionStream) return 'n' + b64u(raw);
+  return 'z' + b64u(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()));
+}
+async function unpack(s) {
+  const u = unb64u(s.slice(1)); if (s[0] === 'n') return JSON.parse(new TextDecoder().decode(u));
+  return JSON.parse(new TextDecoder().decode(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
+}
+async function shareRecipe(kind) {
+  const map = Object.fromEntries((await all()).map(x => [x.id, x])), r = map[rv.id] || rv, msg = document.getElementById('shmsg'), say = t => { if (msg) msg.textContent = t; };
+  try {
+    if (kind === 'text') { const text = recipeText(r, map); if (navigator.share) await navigator.share({ title: r.title, text }); else { await navigator.clipboard.writeText(text); say('Copied. Paste it into any chat.'); } }
+    else if (kind === 'link') {
+      const url = location.href.split('#')[0] + '#/import=' + await pack({ app: 'framework-kitchen', root: r.id, recipes: bundleOf(r, map).map(x => ({ ...x, photo: '' })) });
+      if (url.length > 7000) return say('This recipe is too big for a link. Use the file option instead.');
+      if (navigator.share) await navigator.share({ title: r.title, url }); else { await navigator.clipboard.writeText(url); say('Link copied.'); }
+    } else {
+      const file = new File([JSON.stringify({ app: 'framework-kitchen', root: r.id, recipes: bundleOf(r, map) })], (r.title.replace(/[^\w\u0600-\u06FF]+/g, '-').slice(0, 40) || 'recipe') + '.fkrecipe.json', { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: r.title });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); say('File saved to your downloads.'); }
+    }
+  } catch (e) { if (e.name !== 'AbortError') say('Sharing did not work here. Try another option.'); }
+}
+async function importView(p) { let d = null; try { d = await unpack(p); } catch (e) {} showImport(d); }
+function showImport(d) {
+  cur = null; const ok = d && d.app === 'framework-kitchen' && Array.isArray(d.recipes) && d.recipes.length;
+  if (!ok) { app.innerHTML = '<h1>Import</h1><p class="sub">This link or file is not a Framework Kitchen recipe.</p><a class="btn" href="#/recipes">Back to recipes</a>'; return; }
+  pend = d; const root = d.recipes.find(x => x.id === d.root) || d.recipes[0], n = d.recipes.length - 1;
+  app.innerHTML = `<h1>Add this recipe?</h1><p class="sub">Someone shared it with you.</p><section class="today"><h2 dir="auto">${esc(String(root.title))}</h2><p class="sub">Serves ${esc(String(root.servings))}${n ? ' · includes ' + n + ' recipe' + (n > 1 ? 's' : '') + ' it uses' : ''}</p><ul class="ing">${lines(String(root.ingredients || '')).slice(0, 6).map(l => `<li dir="auto">${esc(l[0] === '@' ? 'Uses the recipe: ' + (l.replace(/^@\S+\s*(x\s*[\d.\/]+)?\s*/i, '') || 'another recipe') : l)}</li>`).join('')}</ul></section><button class="btn" data-doimp="1">Add to my recipes</button><a class="ghost nm" href="#/recipes">Cancel</a>`;
+}
+async function importBundle(d) {
+  const ex = Object.fromEntries((await all()).map(x => [x.id, x])), idm = {}, skip = new Set(); let n = 0;
+  d.recipes.forEach(r => { const e = ex[r.id]; if (e && e.title === r.title && e.ingredients === r.ingredients && e.steps === r.steps) { idm[r.id] = r.id; skip.add(r.id); } else idm[r.id] = e ? 'r' + Date.now() + (n++) : String(r.id).replace(/[^\w-]/g, ''); });
+  for (const r of d.recipes) if (!skip.has(r.id)) await put({ id: idm[r.id], at: Date.now() + n++, title: String(r.title || 'Recipe').slice(0, 120), servings: Math.max(0.5, +r.servings || 1), ingredients: String(r.ingredients || '').replace(/^@(\S+)/gm, (m, i) => '@' + (idm[i] || i)), steps: String(r.steps || ''), notes: String(r.notes || ''), tags: (Array.isArray(r.tags) ? r.tags : []).map(t => String(t).toLowerCase().slice(0, 30)).slice(0, 12), fav: false, video: cleanUrl(String(r.video || '')), photo: /^data:image\//.test(r.photo || '') ? r.photo : '' });
+  return idm[d.root || d.recipes[0].id];
+}
+app.addEventListener('click', async e => {
+  const t = e.target, sh = t.closest('[data-sh]'), nb = t.closest('[data-nest]');
+  if (sh) shareRecipe(sh.dataset.sh);
+  if (t.closest('[data-doimp]') && pend) { const id = await importBundle(pend); pend = null; location.hash = '#/r/' + id; }
+  if (nb) {
+    const ta = document.getElementById('rf').elements.i;
+    ta.value = (ta.value.trim() ? ta.value.replace(/\s*$/, '') + '\n' : '') + '@' + nb.dataset.nest + ' x1 ' + nb.dataset.t;
+    document.getElementById('nres').innerHTML = ''; document.getElementById('nq').value = '';
+  }
+});
+app.addEventListener('input', e => {
+  if (e.target.id !== 'nq') return;
+  const T = norm(e.target.value).split(' ').filter(Boolean);
+  const rs = edList.filter(r => r.id !== edId && T.length && T.every(t => norm(r.title).includes(t))).slice(0, 6);
+  document.getElementById('nres').innerHTML = rs.map(r => `<button type="button" class="pr" data-nest="${r.id}" data-t="${esc(r.title)}"><span dir="auto">${esc(r.title)}</span><small>add</small></button>`).join('');
+});
+app.addEventListener('keydown', e => { if (e.target.id === 'nq' && e.key === 'Enter') e.preventDefault(); });
+app.addEventListener('change', async e => {
+  if (e.target.id !== 'irf' || !e.target.files[0]) return;
+  let d = null; try { d = JSON.parse(await e.target.files[0].text()); } catch (x) {} showImport(d);
+});
+
 function route() {
   const [a, b, c] = location.hash.slice(2).split('/');
   if (a !== 'pantry') { pres = false; pq = ''; pcat = ''; }
   const key = { recipes: 'r', r: 'r', pantry: 'p', plan: 'm', settings: 's' }[a] || 'f';
   document.querySelectorAll('nav a').forEach(l => l.toggleAttribute('aria-current', l.dataset.n === key));
   const f = D.find(x => x.id === a);
-  const go = a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : recipe(b)) : (f ? detail(f) : home());
+  const go = a.startsWith('import=') ? importView(a.slice(7)) : a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : recipe(b)) : (f ? detail(f) : home());
   Promise.resolve(go).then(() => scrollTo(0, 0)).catch(() => { app.innerHTML = '<p class="sub">Saving isn’t available in this browser mode. Open the app in a normal browser window.</p>'; });
 }
 addEventListener('hashchange', route); seed().catch(() => {}).then(route);
