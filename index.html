@@ -442,7 +442,7 @@ function settingsView() {
   <div class="srow"><label for="st">Treat salt, pepper and olive oil as always in my kitchen</label><input type="checkbox" id="st"${staples ? ' checked' : ''}></div>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.1b.1</p>`;
+  <p class="sub gap">Framework Kitchen v2.1b.2</p>`;
 }
 app.addEventListener('change', e => {
   if (e.target.id === 'ws') { weekStart = +e.target.value; sset('fk-ws', weekStart); }
@@ -501,18 +501,23 @@ async function toggleFav(id) {
 
 function parsePaste(t) {
   const L = t.split('\n').map(x => x.replace(/^[\s\-•*·▢☐]+/, '').trim()).filter(Boolean);
-  const isI = /^(ingredients?|المكونات|المقادير)\b/i, isS = /^(directions?|method|instructions?|steps?|preparation|الطريقة|التحضير)\b/i;
-  let title = '', mode = '', ing = [], st = [];
+  const isI = /^(ingredients?|المكونات|المقادير)\b/i, isS = /^(directions?|method|instructions?|steps?|preparation|الطريقة|التحضير)\b/i, isN = /^(notes?|tips?|ملاحظات)\s*:?$/i;
+  let title = '', mode = '', ing = [], st = [], nt = [], video = '';
   const sv = (t.match(/(?:serves?|servings?|yields?|makes|يكفي|تكفي)\D{0,3}(\d+(?:\.5)?)/i) || [])[1];
   L.forEach((l, i) => {
+    if (/^video\s*:/i.test(l)) { video = l.replace(/^video\s*:\s*/i, ''); return; }
+    if (/^shared from framework kitchen/i.test(l)) return;
     if (isI.test(l)) { mode = 'i'; return; }
     if (isS.test(l)) { mode = 's'; return; }
+    if (isN.test(l)) { mode = 'n'; return; }
+    if (mode === 'n') { nt.push(l); return; }
     if (/^(serves?|servings?|yields?|makes)\b/i.test(l)) return;
     if (!title && i === 0 && !/^\d/.test(l) && l.length < 80) { title = l; return; }
+    if ((mode === 'i' || mode === 's') && /:$/.test(l) && !/^\d/.test(l) && l.length < 80) { (mode === 'i' ? ing : st).push('# ' + l.slice(0, -1).trim()); return; }
     if (mode === 'i' || (!mode && /^(\d|[¼½¾⅓⅔]|a pinch|a handful)/i.test(l) && l.length < 90)) ing.push(l);
     else st.push(l.replace(/^(step\s*)?\d+[.):]\s*/i, ''));
   });
-  return { title, servings: sv, ingredients: ing.join('\n'), steps: st.join('\n') };
+  return { title, servings: sv, ingredients: ing.join('\n'), steps: st.join('\n'), notes: nt.join('\n'), video };
 }
 
 app.addEventListener('input', e => {
@@ -535,6 +540,7 @@ app.addEventListener('click', e => {
     const p = parsePaste(document.getElementById('pt').value), el = document.getElementById('rf').elements;
     if (p.title) el.t.value = p.title; if (p.servings) el.s.value = p.servings;
     if (p.ingredients) el.i.value = p.ingredients; if (p.steps) el.st.value = p.steps;
+    if (p.notes) el.n.value = p.notes; if (p.video) el.vd.value = cleanUrl(p.video) || p.video;
     document.querySelector('.paste').open = false;
   }
 });
@@ -591,11 +597,11 @@ function ytId(u) {
 }
 const videoBlock = r => {
   if (!r.video) return ''; const y = ytId(r.video);
-  return y ? `<details class="paste vid"><summary>▶ Watch the video</summary><div class="vf"><iframe src="https://www.youtube-nocookie.com/embed/${y.id}${y.t ? '?start=' + y.t : ''}" title="Recipe video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="more">Needs an internet connection. <a href="${esc(r.video)}" target="_blank" rel="noopener">Open on YouTube ›</a></p></details>`
-    : `<a class="ghost nm vlink" href="${esc(r.video)}" target="_blank" rel="noopener">▶ Watch the video</a>`;
+  return y && location.protocol !== 'file:' ? `<details class="paste vid"><summary>▶ Watch the video</summary><div class="vf"><iframe src="https://www.youtube-nocookie.com/embed/${y.id}${y.t ? '?start=' + y.t : ''}" title="Recipe video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="more">Needs an internet connection. <a href="${esc(r.video)}" target="_blank" rel="noopener">Open on YouTube ›</a></p></details>`
+    : `<a class="ghost nm vlink" href="${esc(r.video)}" target="_blank" rel="noopener">▶ Watch the video</a>${y ? '<p class="more">Videos play inside the app once it is opened from its web address.</p>' : ''}`;
 };
 
-const sharePanel = () => `<details class="paste"><summary>Share this recipe</summary><div class="shr"><button class="ghost nm" data-sh="text">Send as text</button><button class="ghost nm" data-sh="link">Share a link</button><button class="ghost nm" data-sh="file">Share a file with the photo</button></div><p class="more" id="shmsg"></p></details>`;
+const sharePanel = () => `<details class="paste"><summary>Share this recipe</summary><div class="shr"><button class="ghost nm" data-sh="text">Send as text</button><button class="ghost nm" data-sh="link">Share a link</button>${isMobile ? '<button class="ghost nm" data-sh="file">Share a file with the photo</button><button class="ghost nm" data-sh="save">Save a file to my phone</button>' : '<button class="ghost nm" data-sh="save">Save a file with the photo</button>'}</div><p class="more" id="shmsg"></p></details>`;
 function bundleOf(r, map, out = {}) { out[r.id] = r; lines(r.ingredients).forEach(l => { const m = l[0] === '@' && refOf(l); if (m && map[m.id] && !out[m.id]) bundleOf(map[m.id], map, out); }); return Object.values(out); }
 function recipeText(r, map) {
   const out = [r.title, 'Serves ' + r.servings, '', 'Ingredients'];
@@ -643,12 +649,12 @@ async function shareRecipe(kind) {
       return await out('', url);
     }
     const json = JSON.stringify({ app: 'framework-kitchen', root: r.id, recipes: bundleOf(r, map) }), base = (r.title.replace(/[^\w\u0600-\u06FF]+/g, '-').slice(0, 40) || 'recipe') + '.fkrecipe';
-    if (isMobile && navigator.share && navigator.canShare) {
+    if (kind === 'file' && isMobile && navigator.share && navigator.canShare) {
       const f = new File([json], base + '.txt', { type: 'text/plain' });
       if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: r.title }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = base + '.json'; a.click();
-    say('File saved to your downloads. Send it from there, and your friend taps Import recipe.');
+    say('Saved to your Downloads folder. Find it in your Files app; your friend then taps Import recipe.');
   } catch (e) { say('Sharing did not work here (' + (e.name || 'error') + '). Try another option.'); }
 }
 async function importView(p) { let d = null; try { d = await unpack(p); } catch (e) {} showImport(d); }
