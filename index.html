@@ -155,6 +155,15 @@ nav a[aria-current] span{filter:none;opacity:1}
 .padd input{width:100%;min-height:44px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:0 12px;font:inherit;margin-bottom:10px}
 .gl .row[aria-pressed=true] span[dir]{text-decoration:line-through;opacity:.55}
 .gl .row .x{margin-inline-start:auto}
+.sb{display:inline-block;margin-inline-start:8px}
+.sb[open]{display:block;margin:6px 0 0}
+.sb summary{display:inline;cursor:pointer;color:var(--ac);list-style:none;padding:2px 8px;border:1px solid var(--ln);border-radius:999px;font-size:12px}
+.sb summary::-webkit-details-marker{display:none}
+.sbp{margin:8px 0;padding:10px 12px;background:var(--sf);border-radius:10px;font-size:15px}
+.sbp p,.list li>p{margin:0 0 8px}
+.sbp small,.list li>p small{color:var(--mu)}
+.hl{font-size:11px;color:var(--ink);background:var(--ac);border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+.list li>p{padding:14px 18px 6px}
 </style>
 </head>
 <body>
@@ -339,7 +348,7 @@ function calc() {
 async function pantry() {
   cur = null; prs = await all().catch(() => []);
   if (pres) return results();
-  app.innerHTML = `<h1>Pantry</h1><p class="sub">Tick what you have. Search by name or category. <a href="#/settings">${always.length} always-available ingredients</a> are counted automatically.</p>
+  app.innerHTML = `<h1>Pantry</h1><p class="sub">Tick what you have. Search by name or category. <a href="#/settings">${always.length} always-available ingredients</a> are counted automatically. Missing something? <a href="#/subs">Browse substitutions</a>.</p>
   <div id="pk"></div>
   <input id="pq" type="search" class="srch" dir="auto" placeholder="Search: egg, protein, بيض…" value="${esc(pq)}" autocomplete="off" aria-label="Search ingredients">
   <div class="cats">${[['', 'All'], ...K.categories].map(([c, n]) => `<button class="cat" data-pc="${c}" aria-pressed="${pcat === c}">${n}</button>`).join('')}</div>
@@ -565,7 +574,7 @@ let rmap = {}, edList = [], pend = null;
 const refOf = l => { const m = l.match(/^@(\S+)(?:\s+x\s*([\d.\/]+))?/i); return m ? { id: m[1], b: m[2] ? nval(m[2]) : 1 } : null; };
 function ingLine(l, k, d) {
   if (l[0] === '#') return `<li class="sec" dir="auto">${esc(l.replace(/^#+\s*/, ''))}</li>`;
-  if (l[0] !== '@') return `<li dir="auto">${esc(convText(scaleLine(l, k)))}</li>`;
+  if (l[0] !== '@') return `<li dir="auto">${esc(convText(scaleLine(l, k)))}${subHtml(l)}</li>`;
   const m = refOf(l), sub = m && rmap[m.id];
   if (!sub) return `<li class="miss" dir="auto">${esc(l.replace(/^@\S+\s*(x\s*[\d.\/]+)?\s*/i, '') || 'A recipe that is no longer in your library')}</li>`;
   const b = m.b * k;
@@ -685,10 +694,18 @@ app.addEventListener('change', async e => {
 let gro = { ticked: {}, extra: [], off: {}, rec: [], ...(ls('fk-gro', null) || {}) }, gmodel = { groups: [] };
 const gsave = () => sset('fk-gro', gro);
 const GCATS = K.categories;
-const UNITS = 'g|kg|ml|l|oz|lbs?|cups?|tbsp|tsp|cans?|cloves?|pieces?|slices?|stalks?|sprigs?|bunch(?:es)?|handfuls?|pinch(?:es)?|inch(?:es)?';
+const UNITS = 'g|kg|ml|l|fl\\.?\\s*oz|ounces?|oz|pounds?|lbs?|cups?|tablespoons?|tbsp|teaspoons?|tsp|pints?|quarts?|cans?|cloves?|pieces?|slices?|stalks?|sprigs?|bunch(?:es)?|handfuls?|pinch(?:es)?|inch(?:es)?';
+const VOL = { tsp: 5, tbsp: 15, cup: 240, 'fl oz': 30, pint: 480, quart: 960, ml: 1, l: 1000 }, WGT = { g: 1, kg: 1000, oz: 28.35, lb: 453.6 };
+const uk = u => { u = u.toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').trim(); return /^(fl ?oz|fluid)/.test(u) ? 'fl oz' : /^(tablespoon|tbsp)/.test(u) ? 'tbsp' : /^(teaspoon|tsp)/.test(u) ? 'tsp' : /^(ounce|oz)/.test(u) ? 'oz' : /^(pound|lb)/.test(u) ? 'lb' : /^cup/.test(u) ? 'cup' : /^pint/.test(u) ? 'pint' : /^quart/.test(u) ? 'quart' : u.replace(/s$/, ''); };
 const PL = new RegExp('^(' + NUM + ')(?:\\s*(?:to|-)\\s*(' + NUM + '))?\\s*(' + UNITS + ')?(?![a-z])\\s*(.*)$', 'i');
 const plural = (u, q) => q > 1 ? (/^(can|clove|piece|slice|stalk|sprig|handful)$/.test(u) ? u + 's' : u === 'bunch' ? 'bunches' : u === 'pinch' ? 'pinches' : u === 'inch' ? 'inches' : u) : u;
-const itemText = it => it.q === null ? it.name : fmt(it.u ? it.q : Math.ceil(it.q - 1e-9)) + (it.u ? ' ' + plural(it.u, it.q) : '') + ' ' + it.name;
+const frac = n => { const r = Math.max(0.25, Math.round(n * 4) / 4), w = Math.floor(r), f = { 0: '', 0.25: '1/4', 0.5: '1/2', 0.75: '3/4' }[r - w]; return (w || '') + (w && f ? ' ' : '') + f; };
+const itemText = it => {
+  if (it.q === null) return it.name;
+  if (it.u === 'mL') { const v = it.q, us = v < 15 ? frac(v / 5) + ' tsp' : v < 60 ? frac(v / 15) + ' tbsp' : frac(v / 240) + (v / 240 > 1.125 ? ' cups' : ' cup'); return (v >= 1000 ? R1(v / 1000) + ' L' : R1(v) + ' mL') + ' (' + us + ') ' + it.name; }
+  if (it.u === 'g') { const w = it.q, us = w < 454 ? frac(w / 28.35) + ' oz' : frac(w / 453.6) + ' lb'; return (w >= 1000 ? R1(w / 1000) + ' Kg' : R1(w) + ' g') + (it.imp ? ' (' + us + ')' : '') + ' ' + it.name; }
+  return fmt(it.u ? it.q : Math.ceil(it.q - 1e-9)) + (it.u ? ' ' + plural(it.u, it.q) : '') + ' ' + it.name;
+};
 const aliasIndex = () => { const L = []; Object.values(ING).forEach(x => [x.n, ...x.a].forEach(a => { const n = norm(a); if (n && /[a-z]/.test(n)) L.push([n, x.id]); })); return L.sort((a, b) => b[0].length - a[0].length); };
 const TYPES = /^(sauce|paste|powder|oil|vinegar|juice|broth|stock|cream|milk|butter|cheese|seasoning|spice|salsa|mix|dressing|syrup|extract|flour|starch|bread|bun|roll|crumb|flake)$/;
 const matchIng = (text, idx) => {
@@ -698,11 +715,19 @@ const matchIng = (text, idx) => {
 };
 function flatScaled(r, map, k = 1, d = 0) { return lines(r.ingredients).flatMap(l => { if (l[0] === '#') return []; if (l[0] !== '@') return [scaleLine(l, k)]; const m = refOf(l), s = m && map[m.id]; return s && d < 3 ? flatScaled(s, map, k * m.b, d + 1) : []; }); }
 function addItem(items, l, from, idx) {
-  const m = l.match(PL); let q = null, u = '', name = l, key;
-  if (m) { q = m[2] ? nval(m[2]) : nval(m[1]); u = (m[3] || '').toLowerCase().replace(/s$/, ''); name = (m[4] || '').replace(/\([^)]*\)/g, '').split(',')[0].trim(); }
-  if (!m || !name) { q = null; u = ''; name = l; key = 't:' + norm(l); } else key = norm(name) + '|' + u;
-  const full = (!m || !name) ? l : (m[4] || '').replace(/\([^)]*\)/g, ''), had = key in items, it = had ? items[key] : (items[key] = { name, u, q, from: [], id: matchIng(full, idx) });
+  l = l.replace(/^(?:juice|zest) of\s+(?=\d)/i, '');
+  const m = l.match(PL); let q = null, u = '', name = l, key, imp = false;
+  if (m) { q = m[2] ? nval(m[2]) : nval(m[1]); u = uk(m[3] || ''); name = (m[4] || '').replace(/\([^)]*\)/g, '').split(',')[0].trim(); }
+  if (!m || !name) { q = null; u = ''; name = l; key = 't:' + norm(l); }
+  else {
+    const fam = VOL[u] ? 'v' : WGT[u] ? 'w' : u;
+    if (fam === 'v') { q *= VOL[u]; u = 'mL'; } else if (fam === 'w') { imp = u === 'oz' || u === 'lb'; q *= WGT[u]; u = 'g'; }
+    key = norm(name) + '|' + fam;
+  }
+  const full = (!m || !name) ? l : (m[4] || '').replace(/\([^)]*\)/g, ''), head = full.split(/\s+(?:with|for)\s+/i)[0];
+  const had = key in items, it = had ? items[key] : (items[key] = { name, u, q, imp, from: [], id: matchIng(head, idx) || matchIng(full, idx) });
   if (had && q !== null && it.q !== null) it.q += q;
+  if (imp) it.imp = true;
   if (!it.from.includes(from)) it.from.push(from);
 }
 
@@ -731,7 +756,8 @@ async function groceryView() {
   <section class="pg" style="--c:${CC.other}"><h2><i></i>Added by me<span class="n">${gro.extra.length}</span></h2>${gro.extra.map(x => row('m' + x.id, x.text, '', 'other', x.id)).join('')}
   <form id="gform" class="padd"><input name="g" dir="auto" placeholder="Add an item (milk, bread, بيض…)" maxlength="80" autocomplete="off" required><button class="btn">Add</button></form></section></div>
   ${got.length ? `<details class="paste"><summary>Already in your kitchen (${got.length})</summary><ul class="ing">${got.map(x => `<li dir="auto">${esc(x.text)}</li>`).join('')}</ul></details>` : ''}
-  <div class="shr"><button class="ghost nm" data-gcopy="1">Copy the list</button><button class="ghost nm" data-guntick="1">Untick all</button></div><p class="more" id="gmsg"></p>`;
+  <div class="shr"><button class="ghost nm" data-gcopy="1">Copy the list</button><button class="ghost nm" data-guntick="1">Untick all</button></div><p class="more" id="gmsg"></p>
+  <p class="more">About the brackets: US measures are rounded to the nearest quarter, so 1 L shows as 4 1/4 cups (with 1 cup = 240 mL). They are approximations: 115 mL, for example, shows as 1/2 cup. Ounces and pounds appear only when a recipe used them.</p>`;
 }
 function groText() {
   const out = ['Grocery list'];
@@ -753,7 +779,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.2a</p>`;
+  <p class="sub gap">Framework Kitchen v2.2c</p>`;
   alist();
 }
 function alist() {
@@ -800,7 +826,7 @@ app.addEventListener('click', async e => {
 // ---- v2.2a: measurement conversion (display only; the saved text never changes) ----
 let unitPref = ls('fk-units', 'written'), um = unitPref;
 const R1 = n => String(Math.round(n * 10) / 10);
-const IMP = { floz: ['ml', 29.5735, 1], oz: ['g', 28.3495, 1], lb: ['g', 453.592, 1], cup: ['ml', 236.588, 1], pint: ['ml', 473.176, 1], quart: ['ml', 946.353, 1], inch: ['cm', 2.54, 1], tbsp: ['ml', 14.7868, 2], tsp: ['ml', 4.92892, 2] };
+const IMP = { floz: ['mL', 30, 1], oz: ['g', 28.35, 1], lb: ['g', 453.6, 1], cup: ['mL', 240, 1], pint: ['mL', 480, 1], quart: ['mL', 960, 1], inch: ['cm', 2.54, 1], tbsp: ['mL', 15, 2], tsp: ['mL', 5, 2] };
 const unitKey = u => { u = u.toLowerCase().replace(/[.\s-]+/g, ' ').trim(); return /^(fl|fluid)/.test(u) ? 'floz' : /^(oz|ounce)/.test(u) ? 'oz' : /^(lb|pound)/.test(u) ? 'lb' : /^cup/.test(u) ? 'cup' : /^(tbsp|tablespoon)/.test(u) ? 'tbsp' : /^(tsp|teaspoon)/.test(u) ? 'tsp' : /^pint/.test(u) ? 'pint' : /^quart/.test(u) ? 'quart' : 'inch'; };
 const CU = new RegExp('(' + NUM + ')(?:(\\s*(?:to|-)\\s*)(' + NUM + '))?\\s*-?\\s*(fl\\.?\\s*oz|fluid\\s+ounces?|ounces?|oz|lbs?|pounds?|cups?|tablespoons?|tbsp|teaspoons?|tsp|pints?|quarts?|inch(?:es)?|")(?![a-z])', 'gi');
 function convLine(l, mode) {
@@ -810,7 +836,7 @@ function convLine(l, mode) {
   return l.replace(CU, (m, a, sep, b, u) => {
     const [base, f, tier] = IMP[unitKey(u)]; if (tier === 2 && mode !== 'full') return m;
     let x = nval(a) * f, y = b ? nval(b) * f : null, un = base;
-    if (Math.max(x, y || 0) >= 1000 && (un === 'g' || un === 'ml')) { x /= 1000; if (y !== null) y /= 1000; un = un === 'g' ? 'kg' : 'l'; }
+    if (Math.max(x, y || 0) >= 1000 && (un === 'g' || un === 'mL')) { x /= 1000; if (y !== null) y /= 1000; un = un === 'g' ? 'Kg' : 'L'; }
     return R1(x) + (y !== null ? sep + R1(y) : '') + ' ' + un;
   });
 }
@@ -820,13 +846,46 @@ app.addEventListener('click', e => {
   um = um === 'written' ? (unitPref === 'written' ? 'metric' : unitPref) : 'written'; showRecipe();
 });
 
+// ---- v2.2c: substitution catalogue ----
+let sq = '', stag = '', AIDX = null, AIDXN = 0;
+const getIdx = () => { const n = Object.keys(ING).length; if (!AIDX || AIDXN !== n) { AIDX = aliasIndex(); AIDXN = n; } return AIDX; };
+const STAG = { halal: 'Halal swaps', 'alcohol-free': 'Alcohol-free', 'dairy-free': 'Dairy-free', 'egg-free': 'Egg-free', bake: 'Baking', cook: 'Cooking' };
+const SUBS = (K.substitutions || []).map(l => { const [f, u, n, t] = l.split('|'); return { fs: f.split('/').map(x => x.trim()), u: u.split(';').map(x => x.trim()), n: n || '', t: (t || '').split(',').filter(Boolean) }; });
+function subIds() { if (!SUBS.ids) { SUBS.ids = true; SUBS.forEach(e => e.ids = e.fs.map(f => matchIng(f, getIdx())).filter(Boolean)); } }
+function entriesFor(l) {
+  subIds(); const id = matchIng(l, getIdx()), T = ' ' + norm(l.replace(/[(),.;:]/g, ' ')) + ' ';
+  return SUBS.filter(e => id ? e.ids.includes(id) : e.fs.some(f => T.includes(' ' + norm(f) + ' ')));
+}
+const subCard = e => `<p><b dir="auto">${esc(e.fs.join(' / '))}</b>${e.t.includes('halal') ? ' <span class="hl">halal swap</span>' : ''}<br>${e.u.map(x => '• ' + esc(x)).join('<br>')}${e.n ? `<br><small>${esc(e.n)}</small>` : ''}</p>`;
+const subHtml = l => { const es = entriesFor(l); return es.length ? `<details class="sb"><summary aria-label="Substitutes">↔ substitutes</summary><div class="sbp">${es.map(subCard).join('')}</div></details>` : ''; };
+
+function subsView() {
+  cur = null;
+  app.innerHTML = `<a class="back" href="#/pantry">‹ Pantry</a><h1>Substitutions</h1><p class="sub">What to use when you are missing something. This is general guidance: results vary, so taste as you go and check labels for allergens.</p>
+  <input id="sbq" type="search" class="srch" dir="auto" placeholder="Search: butter, wine, زبدة…" autocomplete="off" value="${esc(sq)}" aria-label="Search substitutions">
+  <div class="cats">${[['', 'All'], ...Object.entries(STAG)].map(([c, n]) => `<button class="cat" data-st="${c}" aria-pressed="${stag === c}">${n}</button>`).join('')}</div>
+  <ul class="list" id="sbl"></ul>`;
+  slist();
+}
+function slist() {
+  subIds(); const T = norm(sq).split(' ').filter(Boolean);
+  const hay = e => norm([...e.fs, ...e.u, e.n, e.t.join(' '), ...e.ids.flatMap(id => ING[id] ? ING[id].a : [])].join(' '));
+  const es = SUBS.filter(e => (!stag || e.t.includes(stag)) && (!T.length || T.every(t => hay(e).includes(t))));
+  document.getElementById('sbl').innerHTML = es.map(e => `<li>${subCard(e)}</li>`).join('') || '<li class="empty">Nothing found. Try another word.</li>';
+}
+app.addEventListener('input', e => { if (e.target.id === 'sbq') { sq = e.target.value; slist(); } });
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  stag = b.dataset.st; document.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', x.dataset.st === stag)); slist();
+});
+
 function route() {
   const [a, b, c] = location.hash.slice(2).split('/');
   if (a !== 'pantry') { pres = false; pq = ''; pcat = ''; }
-  const key = { recipes: 'r', r: 'r', pantry: 'p', plan: 'm', grocery: 'm', settings: 's' }[a] || 'f';
+  const key = { recipes: 'r', r: 'r', pantry: 'p', plan: 'm', grocery: 'm', subs: 'p', settings: 's' }[a] || 'f';
   document.querySelectorAll('nav a').forEach(l => l.toggleAttribute('aria-current', l.dataset.n === key));
   const f = D.find(x => x.id === a);
-  const go = a.startsWith('import=') ? importView(a.slice(7)) : a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'grocery' ? groceryView() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : recipe(b)) : (f ? detail(f) : home());
+  const go = a.startsWith('import=') ? importView(a.slice(7)) : a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'subs' ? subsView() : a === 'grocery' ? groceryView() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : recipe(b)) : (f ? detail(f) : home());
   Promise.resolve(go).then(() => scrollTo(0, 0)).catch(() => { app.innerHTML = '<p class="sub">Saving isn’t available in this browser mode. Open the app in a normal browser window.</p>'; });
 }
 addEventListener('hashchange', route); seed().catch(() => {}).then(route);

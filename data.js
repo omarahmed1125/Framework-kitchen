@@ -118,6 +118,99 @@ frameworks: [
  ["Steak","pro","beef|=Flank steak,beef|=Skirt steak,beef|=Flatiron steak,chicken|=Chicken thighs"], ["Dressing","sauce","olive-oil+soy-sauce+lime+garlic|=Citrus soy vinaigrette,sesame-oil+soy-sauce+lime+garlic|=Sesame lime vinaigrette,olive-oil+lemon+garlic+fresh-herbs|=Lemon garlic and herbs,tahini+lemon+garlic|=Lemon tahini"],
  ["Serve with","grain","lettuce|=Bib lettuce cups,rice,quinoa,tortilla,pita"], ["Finish","other","seeds|toasted,fresh-herbs|=Cilantro,chili-flakes,scallion"] ] }
 ],
+substitutions: [
+"butter|Olive oil, about 3/4 of the amount; Ghee, same amount|Fine for cooking, sautéing and roasting. In baking, oil suits cakes and muffins but not flaky pastry.|cook,bake",
+"butter|Margarine or vegetable shortening, same amount|Works for cookies and pastry.|bake,dairy-free",
+"milk|Evaporated milk mixed with an equal amount of water; Plain yogurt thinned with water (3 parts yogurt, 1 part water)|Works in baking and sauces.|bake,cook",
+"milk|Soy or oat milk, same amount|Soy milk behaves best in baking.|dairy-free,bake",
+"buttermilk|1 cup milk plus 1 tbsp lemon juice or white vinegar, rested 5 to 10 minutes; Thinned plain yogurt|For pancakes, cakes and marinades.|bake,cook",
+"heavy cream|3/4 cup milk plus 1/4 cup melted butter; Evaporated milk|Good in sauces and soups. It will not whip.|cook",
+"heavy cream|Chilled full-fat coconut cream|Whips and enriches sauces.|dairy-free,cook,bake",
+"sour cream|Plain yogurt, same amount; Greek yogurt is the thickest|Works in dips, sauces and baking.|cook,bake",
+"yogurt|Sour cream thinned with a little milk; Labneh thinned with water|For sauces and marinades.|cook",
+"cream cheese|Labneh or strained yogurt; Mascarpone|Good for spreads and fillings.|cook,bake",
+"mozzarella|Provolone; Mild cheddar; Halloumi, which melts less|Pizza, bakes and sandwiches.|cook",
+"parmesan|Pecorino; Any aged hard cheese; Grated roumy cheese (جبنة رومي)|Roumy is saltier, so taste before adding more salt.|cook",
+"feta|White cheese (جبنة بيضاء) rinsed to remove the brine; Halloumi, crumbled|For salads and baking.|cook",
+"egg|1/4 cup plain yogurt per egg; 1/4 cup mashed banana per egg; 1 tbsp ground flax plus 3 tbsp water, rested 5 minutes|For cakes and muffins.|bake,egg-free",
+"egg|Breadcrumbs soaked in milk; Mashed potato|For binding patties and meatballs.|cook,egg-free",
+"olive oil|Any neutral vegetable oil, same amount; Melted butter or ghee|The flavor will be milder.|cook",
+"vegetable oil|Olive oil, same amount; Melted butter or ghee, same amount|For baking and frying.|bake,cook",
+"ghee|Butter, same amount|It browns faster, so watch the heat.|cook",
+"mayonnaise|Thick plain yogurt, same amount; Mashed avocado|For sandwiches, dips and dressings.|cook,egg-free",
+"coconut oil|Butter or neutral oil, same amount|For baking and sautéing.|bake,cook",
+"sugar|Honey, 3/4 of the amount, with a little less other liquid; Date syrup, 3/4 of the amount|Lower the oven by about 15 °C when baking with honey.|bake",
+"brown sugar|White sugar plus 1 tbsp black honey (عسل أسود) or date syrup per cup|For cookies and sauces.|bake",
+"honey|Date syrup, same amount; Sugar syrup, same amount|For dressings and glazes.|cook,bake",
+"powdered sugar|Blend 1 cup of granulated sugar with 1 tbsp cornstarch until very fine|For icing and dusting.|bake",
+"molasses|Date syrup or black honey, same amount|Slightly sweeter.|bake",
+"all-purpose flour|Plain white wheat flour (72%), same amount; Bread flour, same amount|Bread flour gives a chewier result.|bake",
+"self-raising flour|1 cup plain flour plus 1 1/2 tsp baking powder and 1/4 tsp salt|For cakes and scones.|bake",
+"baking powder|1/4 tsp baking soda plus 1/2 tsp lemon juice or vinegar, for each 1 tsp of baking powder|Mix it in right before baking.|bake",
+"baking soda|3 times as much baking powder|It adds no acid, so flavor and browning differ.|bake",
+"cornstarch|Potato starch, same amount; Plain flour, double the amount|For thickening sauces and coating meat.|cook",
+"breadcrumbs|Crushed cornflakes or crackers; Toasted bread, blitzed; Rolled oats|For coating and binding.|cook",
+"lemon juice|Lime juice, same amount; White vinegar, half the amount|For sauces and marinades.|cook",
+"lime juice|Lemon juice, same amount|Slightly less sharp.|cook",
+"white vinegar|Lemon juice, same amount; Apple cider vinegar, same amount|For pickles, use vinegar rather than lemon.|cook",
+"rice vinegar|Apple cider vinegar plus a pinch of sugar; Lemon juice plus a pinch of sugar|For Asian dressings and marinades.|cook",
+"apple cider vinegar|Lemon juice or white vinegar, same amount|For dressings and baking.|cook,bake",
+"balsamic vinegar|Apple cider vinegar plus a pinch of sugar or a little date syrup|For dressings and glazes.|cook",
+"soy sauce|Tamari, same amount; Liquid seasoning (Maggi), a little less because it is saltier|Tamari is gluten-free.|cook",
+"oyster sauce|1 tbsp soy sauce plus 1/2 tsp sugar; Hoisin sauce, same amount|For stir-fries.|cook",
+"fish sauce|Soy sauce plus a squeeze of lime, same amount|The flavor is less funky.|cook",
+"worcestershire sauce|Soy sauce plus a splash of apple cider vinegar and a pinch of sugar|For marinades and stews.|cook",
+"tomato paste|Ketchup, 3 times the amount, and cut other sugar; Tomato sauce simmered down to a third|For stews and sauces.|cook",
+"tomato sauce|1 part tomato paste whisked with 3 parts water|For pasta and stews.|cook",
+"tomatoes|1 can (400 g) of chopped tomatoes replaces about 3 to 4 medium fresh tomatoes|For stews and sauces.|cook",
+"stock|1 bouillon cube dissolved in 1 cup (240 mL) of hot water; Water plus extra seasoning|For soups and rice.|cook",
+"tahini|Peanut butter, same amount, thinned with a little oil; Almond butter|For dressings and dips.|cook",
+"peanut butter|Tahini or almond butter, same amount|For sauces and baking.|cook,bake",
+"chili flakes|Cayenne, 1/4 of the amount; Chopped fresh chili; Hot sauce, to taste|For heat.|cook",
+"chili|1/2 tsp chili flakes per chili; A pinch of cayenne|For heat.|cook",
+"garam masala|Curry powder, same amount; Equal parts cumin and coriander plus a pinch of cinnamon|For curries.|cook",
+"za'atar|Dried thyme with sesame seeds, a pinch of sumac and salt|For flatbreads and roasting.|cook",
+"paprika|Mild chili powder, same amount; For smoked paprika, add a pinch of cumin|For color and mild flavor.|cook",
+"oregano|Dried thyme or marjoram, same amount|For sauces and roasting.|cook",
+"fresh herbs|Dried herbs, 1/3 of the amount|Add dried herbs earlier in cooking.|cook",
+"garlic|1/4 tsp garlic powder per clove|For marinades and sauces.|cook",
+"onion|1 tbsp onion powder per medium onion; Leek or shallot|For soups and sauces.|cook",
+"shallot|Red onion, about 3/4 of the amount|Milder and sweeter.|cook",
+"scallion|Chives; Thinly sliced leek or rinsed red onion|For garnish.|cook",
+"ginger|1/4 tsp ground ginger per 1 tbsp fresh|For marinades and baking.|cook,bake",
+"chicken breast|Chicken thighs, a little longer to cook; Turkey breast|Thighs stay juicier.|cook",
+"ground beef|Ground lamb, turkey or chicken; add a little oil if lean|For burgers and sauces.|cook",
+"shrimp|Firm white fish chunks; Chicken strips|For stir-fries and pasta.|cook",
+"tuna|Canned salmon or sardines; Mashed chickpeas|For salads and sandwiches.|cook",
+"salmon|Trout or another oily fish|For baking and grilling.|cook",
+"tofu|Chickpeas; Hard-boiled eggs|For bowls and stir-fries.|cook",
+"rice|Jasmine or long-grain rice; for brown rice add more water and time|For sides and bowls.|cook",
+"quinoa|Rice, couscous or freekeh|For bowls.|cook",
+"couscous|Bulgur, soaked longer; Quinoa|For salads and sides.|cook",
+"potato|Sweet potato or pumpkin|Slightly sweeter.|cook",
+"tortilla|Pita, lavash or any large flatbread|For wraps.|cook",
+"spinach|Chard (سلق), arugula (جرجير) or kale|For soups, pies and sautés.|cook",
+"zucchini|Yellow squash or eggplant|For roasting and stews.|cook",
+"coconut milk|Heavy cream thinned with milk; Cashews blended with water|For curries and soups.|cook",
+"bacon|Beef bacon; Turkey bacon; Smoked beef strips|For breakfast, sandwiches and pasta.|halal",
+"ham|Turkey ham; Beef pastrami; Smoked chicken|For sandwiches and baking.|halal",
+"pancetta/guanciale|Beef bacon or smoked beef, plus a spoonful of olive oil|For pasta and sauces.|halal",
+"prosciutto|Beef bresaola; Very thin smoked turkey|For salads and wraps.|halal",
+"pork sausage/italian sausage|Beef, lamb or chicken sausage; Sujuk (سجق)|Add fennel or paprika for the Italian-style flavor.|halal",
+"chorizo|Beef chorizo; Sujuk (سجق) with a pinch of smoked paprika|For breakfast burritos and stews.|halal",
+"pepperoni/salami|Beef pepperoni or salami|For pizza and sandwiches.|halal",
+"hot dogs|Beef or chicken franks|For sandwiches.|halal",
+"ground pork|Ground beef, lamb, turkey or chicken|Add a little oil if the meat is lean.|halal",
+"pork chops/pork loin|Lamb chops or leg; Chicken thighs; Beef|Cooking times differ, so check for doneness.|halal",
+"pork belly/pork ribs|Beef short ribs; Lamb ribs|Slow cooking keeps them tender.|halal",
+"lard|Ghee or butter; Vegetable shortening; Oil for tortillas|For pastry and refried beans.|halal",
+"white wine|Chicken or vegetable stock plus 1 tbsp lemon juice for each 1/2 cup; White grape juice plus a splash of apple cider vinegar|For sauces, risotto and deglazing.|halal,alcohol-free",
+"red wine|Beef stock plus a splash of apple cider vinegar; Unsweetened pomegranate or grape juice plus a squeeze of lemon|For stews and sauces.|halal,alcohol-free",
+"beer|Chicken or beef stock plus a splash of apple cider vinegar; Sparkling water for batters|For stews and batters.|halal,alcohol-free",
+"shaoxing wine/sake|1 part rice vinegar mixed with 2 parts water|For marinades and stir-fries.|halal,alcohol-free",
+"mirin|1 tbsp rice vinegar plus 1/2 tsp sugar for each 1 tbsp of mirin|For glazes and sauces.|halal,alcohol-free",
+"sherry/brandy/rum|Apple or grape juice with a squeeze of lemon; For desserts, pineapple juice with a little vanilla flavoring|For sauces and desserts.|halal,alcohol-free",
+],
 recipes: [
 { id: "s-lentil-soup", title: "Red lentil soup", servings: 4, tags: ["budget","egyptian","vegetarian"],
   ingredients: `1 cup red lentils
@@ -207,7 +300,7 @@ Lime juice
 # Mexican rice
 160 g rice
 250 g water
-12 g halal-certified chicken bouillon
+12 g chicken bouillon
 5 g cooking oil
 2 cloves garlic, minced
 1/2 serrano pepper, minced
@@ -245,10 +338,10 @@ Bloom the oil, serrano and garlic for 2 minutes. Add the beans, smoked paprika a
 Blend the sour cream, avocado, cilantro, adobo and lime until smooth.
 # Assemble
 Layer beans, rice and steak in a warm bowl, then add the salsa, crema, lettuce and cheese.`,
-  notes: `About 1 hour. Chuck roast is the budget cut and turns tender when sliced thin; ribeye, strip or skirt also work. Use halal-certified beef and bouillon. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 1 hour. Chuck roast is the budget cut and turns tender when sliced thin; ribeye, strip or skirt also work. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-harissa-wrap", title: "High-protein harissa beef wrap", servings: 3, tags: ["high-protein","quick","lunch","middle-eastern"],
   ingredients: `# Harissa meat
-450 g lean ground beef or lamb (halal-certified)
+450 g lean ground beef or lamb
 50 g harissa paste
 4 g salt
 1/2 tsp cumin seeds
@@ -286,7 +379,7 @@ Stir all the sauce ingredients together. Leftover sauce keeps in the fridge for 
 Heat a little oil in a wok over high heat. Fry the garlic and shallot for 45 seconds, add the onion and pepper until lightly browned, then take them out.
 Add more oil, lay in the beef and leave it for 2 minutes to brown, then toss until almost cooked. Return the vegetables.
 Stir in about half the sauce, then add the cornstarch mixture a splash at a time, simmering, until glossy. Serve over rice.`,
-  notes: `About 45 minutes. A large skillet works if you have no wok; cook in batches so the pan stays hot. Check bottled sauce labels for alcohol. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 45 minutes. A large skillet works if you have no wok; cook in batches so the pan stays hot. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-butter-chicken", title: "Restaurant-style butter chicken", servings: 3, tags: ["indian","dinner","high-protein"],
   ingredients: `# Marinated chicken
 300 g boneless chicken thighs, cubed
@@ -325,7 +418,7 @@ In a fresh pan, soften the onion in the oil or butter for 2 to 3 minutes. Add th
 Add about a cup of water, blend until completely smooth, and strain back into the pan.
 Add the butter, cream and chicken and simmer 6 to 10 minutes until thick.
 Crush the fenugreek leaves over the top, adjust the salt, and serve with rice or naan and cilantro.`,
-  notes: `About 1 hour. No garam masala? Use curry powder. No fenugreek leaves? Skip them or add extra cilantro. Use halal-certified chicken. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 1 hour. No garam masala? Use curry powder. No fenugreek leaves? Skip them or add extra cilantro. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-shawarma-wrap", title: "20-minute chicken shawarma wrap", servings: 5, tags: ["quick","middle-eastern","high-protein","lunch"],
   ingredients: `# Chicken
 900 g boneless chicken thighs (about 2 lb)
@@ -359,7 +452,7 @@ Cook the fries in an air fryer or a 230 C (450 F) oven. Toss the salad ingredien
 Whisk the yogurt, mayonnaise, za'atar, pepper and lemon juice, thinning with a little water if you like.
 # Assemble
 Warm the pitas, spread muhammara or hummus, then layer fries, sliced chicken, salad and a drizzle of white sauce. Wrap in foil to hold it together.`,
-  notes: `About 20 minutes. The mayonnaise helps the spices cling and cooks away, so you need no extra oil. Check that the fries are not fried in beef fat. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 20 minutes. The mayonnaise helps the spices cling and cooks away, so you need no extra oil. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-pollo-asado-burrito", title: "Pollo asado burrito", servings: 4, tags: ["mexican","high-protein","dinner"],
   ingredients: `# Marinated chicken
 900 g chicken breasts (about 2 lb), halved to thin them
@@ -381,7 +474,7 @@ A pinch of cayenne and salt
 1 bay leaf
 A pinch of cumin and salt
 # Burritos
-4 large lard-free flour tortillas (12 inch)
+4 large flour tortillas (12 inch)
 Grated monterey jack cheese
 Shredded romaine
 Salsa or hot sauce`,
@@ -394,7 +487,7 @@ Blend the crema ingredients until smooth. Simmer the beans with the bay leaf, cu
 Sear the chicken in a thin film of oil on a very hot pan until charred and cooked through. Chop it and toss with some of the reserved marinade.
 # Assemble
 Warm a tortilla and layer crema, beans, cheese, about 200 g chicken, more crema, salsa and lettuce. Roll it up.`,
-  notes: `About 1 hour. Makes 4 burritos with filling left for 2 or 3 more. No rice keeps it higher in protein. No achiote paste? Use chipotles in adobo. Use halal-certified chicken and lard-free tortillas. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 1 hour. Makes 4 burritos with filling left for 2 or 3 more. No rice keeps it higher in protein. No achiote paste? Use chipotles in adobo. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-chicken-ginger-stir-fry", title: "Chicken and ginger stir-fry", servings: 1, tags: ["quick","asian","chinese","high-protein"],
   ingredients: `# Marinated chicken
 1 chicken breast, cubed
@@ -417,7 +510,7 @@ Heat the oil in a wok over very high heat. Fry the ginger and scallion whites fo
 Add the chicken and stir-fry 3 to 4 minutes until cooked through.
 Pour the sauce around the edge. The starch on the chicken thickens it; add a little cornstarch slurry if it stays loose.
 Toss in the scallion greens for 30 to 60 seconds and serve over rice.`,
-  notes: `About 30 minutes. Halal note: the original used Shaoxing wine, which is rice wine; this version uses rice vinegar instead. Adapted from a Cook Well recipe by Ethan Chlebowski, who took it from Fuchsia Dunlop's Land of Fish and Rice.` },
+  notes: `About 30 minutes. The original used Shaoxing wine, which is rice wine; this version uses rice vinegar instead. Adapted from a Cook Well recipe by Ethan Chlebowski, who took it from Fuchsia Dunlop's Land of Fish and Rice.` },
 { id: "c-spicy-beef-lo-mein", title: "Spicy beef lo mein", servings: 2, tags: ["asian","chinese","dinner","high-protein"],
   ingredients: `# Noodles
 200 g fresh or par-cooked lo mein noodles
@@ -433,7 +526,7 @@ Neutral oil, for stir-frying
 50 g oyster sauce
 10 g light soy sauce
 10 g dark soy sauce
-5 g halal-certified beef bouillon paste
+5 g beef bouillon paste
 # Aromatics and vegetables
 1 shallot, diced
 Thai chilies, sliced, to taste
@@ -461,7 +554,7 @@ Neutral oil, for stir-frying
 20 g light soy sauce
 5 g dark soy sauce
 10 g sugar
-2 g halal-certified chicken bouillon
+2 g chicken bouillon
 A splash of water
 White pepper, to taste
 # Vegetables
@@ -479,7 +572,7 @@ Add the noodles and sauce and toss until glossy. Return the shrimp, then finish 
   notes: `About 45 minutes. Shrimp cook quickly; thinly sliced chicken breast also works. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-crispy-chili-beef", title: "Crispy chili beef", servings: 2, tags: ["asian","chinese","dinner","high-protein"],
   ingredients: `# Beef
-400 g steak of choice (about 1 lb), halal-certified
+400 g steak of choice (about 1 lb)
 1 egg, beaten
 About 40 g cornstarch, enough to coat
 10 g sesame oil
@@ -514,7 +607,7 @@ Pour off most of the oil, leaving a thin layer. Over medium-high heat, sauté th
 Add the sauce and simmer until it reduces, thickens and starts to caramelize. Return the beef and toss until the sauce clings to every piece.
 # Serve
 Serve over rice, with cilantro and chili flakes if you want more heat.`,
-  notes: `About 45 minutes. Serves 2 to 3. Chuck, ribeye, flank, skirt, flatiron, sirloin or top round all work, sliced thin across the grain. The sauce is 1 part tomato base, 1 part sweet, 1 part sour and half a part salty, so swap honey for sugar or hoisin, or rice vinegar for lime juice, and adjust by taste. Bell pepper, jalapeño or fresno give mild heat; bird's eye or Thai chilies give more. Use halal-certified beef. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 45 minutes. Serves 2 to 3. Chuck, ribeye, flank, skirt, flatiron, sirloin or top round all work, sliced thin across the grain. The sauce is 1 part tomato base, 1 part sweet, 1 part sour and half a part salty, so swap honey for sugar or hoisin, or rice vinegar for lime juice, and adjust by taste. Bell pepper, jalapeño or fresno give mild heat; bird's eye or Thai chilies give more. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-risotto-milanese", title: "Risotto Milanese", servings: 2, tags: ["italian","dinner"],
   ingredients: `# Aromatic base
 1 shallot, minced
@@ -536,7 +629,7 @@ Add about 80% of the 360 g broth and keep the rest for adjusting the texture. Br
 Meanwhile, soak the saffron in a little water so it blooms. Grind it first or use warm water for a stronger infusion.
 Test the rice. Add more broth as needed and keep simmering until the risotto is the consistency you like. When it is close, stir in the saffron water to color and flavor the whole pot.
 Stir in the parmesan and a knob of butter until creamy and glossy. Season with salt, adjust the texture with extra broth, butter or cheese, and serve warm.`,
-  notes: `About 50 minutes. Serves 2 to 4. You do not need to stir constantly: the risotto thickens as it simmers and gets body from the cheese and butter at the end. Any lightly seasoned broth works, even water. The original deglazed with white wine; this version uses broth and lemon juice instead. Use halal-certified bouillon. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 50 minutes. Serves 2 to 4. You do not need to stir constantly: the risotto thickens as it simmers and gets body from the cheese and butter at the end. Any lightly seasoned broth works, even water. The original deglazed with white wine; this version uses broth and lemon juice instead. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-cacio-e-pepe", title: "Cacio e pepe (the foolproof way)", servings: 4, tags: ["italian","dinner","vegetarian","budget"],
   ingredients: `# Cornstarch gel
 150 g water
@@ -582,7 +675,7 @@ Toss in the mozzarella, cover the bowl for 1 minute so it softens, and serve rig
   notes: `About 15 minutes. Serves 2 to 4. Fettuccine or linguine work in place of spaghetti. Use really fresh, juicy tomatoes (heirloom, cherry or roma); this is best in peak tomato season. Adapted from a Cook Well recipe by Ethan Chlebowski, who took it from Giuliano Hazan's The Classic Pasta Cookbook.` },
 { id: "c-gochujang-chicken-bowl", title: "Gochujang chicken stir-fry bowl", servings: 2, tags: ["asian","korean","dinner","high-protein","lunch"],
   ingredients: `# Aromatic ground chicken
-450 g ground chicken (1 lb), halal-certified
+450 g ground chicken (1 lb)
 A pinch of salt
 10 g neutral oil
 1 shallot, thinly sliced
@@ -603,10 +696,10 @@ Flip, break it into smaller crumbles and keep searing until nearly cooked throug
 Push the chicken to one side, add another 5 g of oil, and sauté the shallot and chilies for 1 to 2 minutes until softened and fragrant. Stir them into the chicken.
 Pour in the sauce, let it simmer for about 30 seconds, then stir-fry for 1 to 2 minutes until it reduces slightly and coats the chicken in a glossy glaze. Make sure the chicken is cooked through.
 Spoon the chicken over rice, drizzle with kewpie mayo, and top with the scallions and pickled ginger.`,
-  notes: `About 45 minutes. Serves 2 to 3. Ground beef or turkey also work with the same sauce and method. No gochujang? Mix sriracha or another chili paste with a little miso or sugar. Regular soy sauce can replace both the light and the dark. Use halal-certified chicken and check the gochujang label for alcohol. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 45 minutes. Serves 2 to 3. Ground beef or turkey also work with the same sauce and method. No gochujang? Mix sriracha or another chili paste with a little miso or sugar. Regular soy sauce can replace both the light and the dark. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-banh-mi-bowl", title: "Banh mi rice bowl", servings: 2, tags: ["asian","vietnamese","dinner","high-protein","lunch"],
   ingredients: `# Marinated chicken
-700 g boneless, skinless chicken thighs (about 1.5 lb), thinly sliced, halal-certified
+700 g boneless, skinless chicken thighs (about 1.5 lb), thinly sliced
 3 cloves garlic, minced
 15 g soy sauce
 15 g fish sauce
@@ -640,7 +733,7 @@ Cook the jasmine rice. Stir equal parts kewpie mayo and sriracha with a squeeze 
 Heat a large skillet over medium-high heat with a little oil and spread the marinated chicken in an even layer. It will release moisture and steam at first; keep cooking until the liquid evaporates, then stir now and then as it browns and the edges caramelize. Cook until done through.
 # Assemble
 Divide the rice among bowls and top with the chicken, pickled carrots and jalapeños, cucumber and plenty of cilantro. Finish with a generous drizzle of the sriracha mayo.`,
-  notes: `About 1 hour. Serves 2 to 4. The original used pork loin; this version uses halal-certified chicken thighs, and the marinade also works with chicken breast, beef, tofu or shrimp. Slice the meat thin so it cooks quickly. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 1 hour. Serves 2 to 4. The original used pork loin; this version uses chicken thighs, and the marinade also works with chicken breast, beef, tofu or shrimp. Slice the meat thin so it cooks quickly. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-chicken-potato-bowl", title: "Ground chicken and crispy potato bowl", servings: 2, tags: ["high-protein","dinner","budget"],
   ingredients: `# Crispy potatoes
 2 russet potatoes
@@ -649,7 +742,7 @@ Divide the rice among bowls and top with the chicken, pickled carrots and jalape
 2 g garlic powder
 20 g neutral oil
 # Homemade ground chicken
-500 g chicken breasts (about 2), halal-certified
+500 g chicken breasts (about 2)
 5 g salt
 4 g cumin
 4 g chili powder
@@ -669,14 +762,14 @@ Toss the drained potatoes in a metal bowl with the garlic powder, smoked paprika
 Heat a large skillet over medium-high heat with a thin layer of oil. Press the chicken into one even layer and sear undisturbed so the bottom browns, then break it up with a spatula and keep searing until cooked through.
 # Assemble
 Divide the potatoes between two bowls. Top each with about 250 g chicken, the cheese and the yogurt sauce, then add lettuce, pico de gallo and pickled onions or other toppings.`,
-  notes: `About 1 hour. Makes 2 bowls. You can buy ground chicken instead of grinding breasts; just mix the seasonings in by hand. Use up whatever creamy sauce and fresh vegetables you have for the toppings. Use halal-certified chicken. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 1 hour. Makes 2 bowls. You can buy ground chicken instead of grinding breasts; just mix the seasonings in by hand. Use up whatever creamy sauce and fresh vegetables you have for the toppings. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-chicken-fajita-bowl", title: "Chicken fajita bowl", servings: 2, tags: ["mexican","dinner","high-protein","lunch"],
   ingredients: `# Fajita chicken, peppers and onions
-520 g boneless, skinless chicken thighs (about 1.3 lb), halal-certified
+520 g boneless, skinless chicken thighs (about 1.3 lb)
 4 g salt
 3 g cumin
 3 g chili powder
-2 g halal-certified chicken bouillon
+2 g chicken bouillon
 1/2 bell pepper, chopped
 1/4 onion, chopped
 # Homemade beans
@@ -711,17 +804,17 @@ Heat a large skillet or griddle over medium-high heat with a thin layer of oil. 
 Heat the oil in a skillet over medium heat, add the cumin and let it bloom for about 30 seconds. Stir in the garlic and jalapeño briefly, then add the cooked beans (without their liquid) and toss until coated and hot. Adjust the salt.
 # Assemble
 Divide the rice among bowls and top with the beans, then the fajita chicken, peppers and onions. Finish with lettuce, cilantro and a dollop of sour cream.`,
-  notes: `About 2 hours with dried beans, much less with canned. Serves 2 to 3. A bowl instead of tortillas makes it higher in protein and easy to reheat. Toasting the rice keeps the grains separate and gives Mexican rice its aroma. Use halal-certified chicken and bouillon. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 2 hours with dried beans, much less with canned. Serves 2 to 3. A bowl instead of tortillas makes it higher in protein and easy to reheat. Toasting the rice keeps the grains separate and gives Mexican rice its aroma. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-beef-yellow-rice-bowl", title: "Beef and yellow rice bowl", servings: 2, tags: ["high-protein","dinner","lunch","budget"],
   ingredients: `# Seasoned beef
-450 g 93/7 ground beef (1 lb), halal-certified
+450 g 93/7 ground beef (1 lb)
 4 g salt
 2 g aleppo pepper
 2 g granulated garlic
 # Yellow rice
 180 g white rice
 250 g water
-5 g halal-certified chicken bouillon powder
+5 g chicken bouillon powder
 1 g dried oregano
 1 g turmeric
 1 clove garlic, crushed
@@ -738,10 +831,10 @@ Cilantro, chopped`,
 Meanwhile, heat a large skillet over medium-high heat until hot. Add the beef, salt, Aleppo pepper and granulated garlic and break it into small crumbles as it sears, until well browned and cooked through. Set aside.
 Stir the sour cream, mayonnaise, water, dill and a splash of vinegar until smooth. Add more vinegar for tang, or more water to thin it.
 Divide the rice among bowls or meal prep containers and top with the beef, pickled onions and cilantro. Finish with a generous spoonful of the dill sauce.`,
-  notes: `About 40 minutes. Serves 2 to 3, with some leftovers and extra sauce for other meals. Adjust the richness of the sauce with the mayo, and the flavor with other herbs or spices. Use halal-certified beef and bouillon. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 40 minutes. Serves 2 to 3, with some leftovers and extra sauce for other meals. Adjust the richness of the sauce with the mayo, and the flavor with other herbs or spices. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-southwest-chicken-bowl", title: "Southwest chicken grain bowl", servings: 2, tags: ["mexican","dinner","high-protein","lunch"],
   ingredients: `# Spiced chicken breast
-1/2 chicken breast (180 g), halal-certified
+1/2 chicken breast (180 g)
 2 g salt
 A sprinkle of chili powder
 A sprinkle of cumin
@@ -767,7 +860,7 @@ Heat a pan or griddle over high heat until smoking, add enough oil to coat, and 
 If using frozen corn, microwave it to warm it. Mix with the coriander and crumbled queso fresco and adjust to taste.
 Whisk the yogurt, mayonnaise, hot sauce, garlic powder, onion powder and oregano until smooth, and adjust to taste.
 Layer rice in a bowl and season with a squeeze of lime. Slice the chicken into the center and surround with the avocado, black beans, bell pepper and corn mix, then add a few dollops of dressing.`,
-  notes: `About 45 minutes. Serves 2. Customize the protein, toppings and sauce. Use rice, beans or any grain or legume as the base. Sour cream or even buttermilk can replace the yogurt. Good with tortilla chips. Use halal-certified chicken. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 45 minutes. Serves 2. Customize the protein, toppings and sauce. Use rice, beans or any grain or legume as the base. Sour cream or even buttermilk can replace the yogurt. Good with tortilla chips. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-french-omelette", title: "Classic French omelette", servings: 1, tags: ["breakfast","quick","vegetarian","budget"],
   ingredients: `3 eggs
 14 g butter
@@ -782,14 +875,14 @@ Hold the pan handle palm up, steady a plate with your other hand and tip the ome
 { id: "c-spicy-egg-sandwich", title: "Spicy egg, beef bacon and cheese sandwich", servings: 1, tags: ["breakfast","quick"],
   ingredients: `7 g butter
 2 eggs
-2 slices beef bacon (halal-certified)
+2 slices beef bacon
 1 English muffin
 1 slice cheese
 Hot sauce, to taste`,
   steps: `Turn the oven to broil and toast the English muffin until brown. Fry the bacon in a skillet or bake it in the oven.
 Whisk the eggs. Swirl the butter around a non-stick pan over medium-high heat so it is evenly coated, add the eggs and scramble, letting them rest until bubbly, then swirl until they reach the consistency you like.
 Put the egg on one half of the muffin and top with the bacon and cheese. Return it to the oven for a few minutes to melt the cheese if you like. Spread hot sauce on the other half and close the sandwich.`,
-  notes: `About 20 minutes. Makes 1 sandwich. The original used pork bacon; this version uses halal-certified beef bacon (turkey bacon also works). Any hot sauce works, and the original used a smoky habanero one. Leave it out for a mild version. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 20 minutes. Makes 1 sandwich. The original used pork bacon; this version uses beef bacon (turkey bacon also works). Any hot sauce works, and the original used a smoky habanero one. Leave it out for a mild version. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-sausage-gravy-biscuits", title: "Sausage gravy and biscuits", servings: 4, tags: ["breakfast","american"],
   ingredients: `# Cream biscuits
 150 g self-rising flour
@@ -797,7 +890,7 @@ Put the egg on one half of the muffin and top with the bacon and cheese. Return 
 Chives, finely cut, to garnish
 # Sausage gravy
 15 g butter
-220 g halal-certified breakfast sausage (beef or chicken)
+220 g breakfast sausage (beef or chicken)
 1/4 onion, diced
 20 g all-purpose flour
 240 g whole milk
@@ -811,11 +904,11 @@ Meanwhile, heat the butter in a cast-iron skillet until foaming. Add the sausage
 Slowly pour in half the milk, stirring, and bring it to a simmer. Add the rest and keep stirring until thickened. Taste and season with salt and pepper.
 # Serve
 Spoon the gravy over the biscuits and garnish with chives or parsley.`,
-  notes: `About 30 minutes. Serves 4. Folding the dough creates layers that bake up flaky and tall. Breakfast sausage is usually pork, so use halal-certified beef or chicken breakfast sausage. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 30 minutes. Serves 4. Folding the dough creates layers that bake up flaky and tall. Breakfast sausage is usually pork, so use beef or chicken breakfast sausage. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-bec-bagel", title: "Beef bacon, egg and cheese bagel", servings: 1, tags: ["breakfast","quick"],
   ingredients: `1 bagel
 2 eggs, scrambled
-2 to 4 slices beef bacon (halal-certified)
+2 to 4 slices beef bacon
 1 slice cheese
 Butter, for the eggs
 Hot sauce or another condiment, optional`,
@@ -823,16 +916,16 @@ Hot sauce or another condiment, optional`,
 Whisk the eggs. Heat a pan over medium heat, melt some butter, and cook the eggs to your preferred doneness.
 Slice the bagel and lay the cheese on the bottom half, then the bacon and eggs. Add hot sauce or any condiment before closing the sandwich.
 Optionally wrap it in foil or parchment to compress it and let it steam and soften. Eat warm.`,
-  notes: `About 25 minutes. Makes 1 sandwich. Pork bacon is replaced with halal-certified beef bacon; a halal sausage patty also works, or skip the meat. A plain or sesame bagel is classic, and any melting cheese works, though American cheese is what New York bodegas use. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 25 minutes. Makes 1 sandwich. Pork bacon is replaced with beef bacon; a sausage patty also works, or skip the meat. A plain or sesame bagel is classic, and any melting cheese works, though American cheese is what New York bodegas use. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-cream-cheese-bacon-tomato", title: "Cream cheese, beef bacon and tomato breakfast sandwich", servings: 1, tags: ["breakfast","quick"],
   ingredients: `1 English muffin
-2 slices thin-sliced beef bacon (halal-certified)
+2 slices thin-sliced beef bacon
 1 heirloom tomato slice, 1/2 inch (1 to 2 cm) thick
 Cream cheese, to taste`,
   steps: `Cook the bacon low and slow in a skillet or a 176 C (350 F) oven until the fat has rendered and it is really crisp; check after 10 minutes and flip if needed. Thin-cut bacon matters for the texture. Drain on a wire rack or paper towel.
 Slice the tomato 1 to 2 cm thick. Split the English muffin and toast both halves until warmed through.
 Spread a thin layer of cream cheese on the inside of each half. Add the crispy bacon and the tomato slice to the bottom half, close the sandwich and eat warm.`,
-  notes: `About 20 minutes. Makes 1 sandwich. With only four ingredients, buy the best you can: ripe summer heirloom tomatoes and bakery-quality English muffins. For extra-crispy bacon, cook it low and slow on a baking tray without a rack so it cooks in its own fat. Pork bacon is replaced with halal-certified beef bacon. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 20 minutes. Makes 1 sandwich. With only four ingredients, buy the best you can: ripe summer heirloom tomatoes and bakery-quality English muffins. For extra-crispy bacon, cook it low and slow on a baking tray without a rack so it cooks in its own fat. Pork bacon is replaced with beef bacon. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-hash-browns", title: "Make-ahead crispy hash browns", servings: 6, tags: ["breakfast","vegetarian","budget"],
   ingredients: `4 to 5 russet potatoes
 8 g cornstarch
@@ -854,8 +947,8 @@ Bake: preheat the oven to 232 C (450 F), or 218 C (425 F) for convection or an a
 Salt them as soon as they finish cooking and eat warm.`,
   notes: `About 2 hours 15 minutes, mostly hands-off. Makes about 6. Use starchy russets; waxy potatoes make a dense hash brown that does not crisp. Freezing sets the starch that gelatinized during the par-fry, which turns into the crust. Deep frying is crispiest, shallow frying is fastest, and baking is easiest in bulk. Use plain vegetable oil, not beef tallow. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-chorizo-breakfast-burrito", title: "Cheesy chorizo breakfast burrito", servings: 1, tags: ["breakfast","mexican","quick"],
-  ingredients: `1 large lard-free flour tortilla (12 inch)
-110 g halal beef chorizo (about 1/4 lb), or a spicy halal beef sausage
+  ingredients: `1 large flour tortilla (12 inch)
+110 g beef chorizo (about 1/4 lb), or a spicy beef sausage
 2 eggs
 20 g grated cheddar
 6 to 8 frozen tater tots
@@ -866,7 +959,7 @@ Salsa verde, to serve`,
 Sear the chorizo in a saucepan over medium heat until well browned and cooked through, breaking it up with a spatula or potato masher until crumbled. Take it out of the pan, leaving the fat behind. Grate the cheese and beat the eggs.
 Top up the fat with a pad of butter if needed, return to medium heat and add the eggs. Let them set, then shimmy the pan and push through the curds with a spatula to make large folds. Mix in the chorizo and cheese, lay the tortilla on top of the pan to steam and soften, and turn off the heat.
 Spread a thin layer of sour cream (and salsa if you like) on the warm tortilla, then add the tots and the egg mixture and finish with more sour cream and salsa. Roll tightly, wrap in foil if you like, and eat.`,
-  notes: `About 25 minutes. Makes 1 burrito. The original used pork-based Mexican chorizo; use halal beef chorizo or a spicy halal beef sausage instead, and a lard-free tortilla. Frozen hash browns or fries work in place of tater tots, which stay crisp and soak up extra moisture. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 25 minutes. Makes 1 burrito. The original used pork-based Mexican chorizo; use beef chorizo or a spicy beef sausage instead, and a tortilla. Frozen hash browns or fries work in place of tater tots, which stay crisp and soak up extra moisture. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-scrambled-eggs", title: "Perfect scrambled eggs", servings: 1, tags: ["breakfast","quick","vegetarian","budget"],
   ingredients: `4 eggs
 20 g butter
@@ -881,7 +974,7 @@ Serve with a few cranks of black pepper and the chives.`,
   notes: `About 10 minutes. Serves 1 to 2. Curd size and texture depend on cooking temperature, how heat is applied, agitation and added ingredients such as extra butter or creme fraiche. Low heat and slow stirring give soft, small to medium curds. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-grilled-chicken-deluxe", title: "Grilled chicken deluxe sandwich", servings: 2, tags: ["lunch","high-protein"],
   ingredients: `# Lemon herb grilled chicken
-2 chicken breasts, halal-certified
+2 chicken breasts
 1 clove garlic, minced
 Zest of 1/2 lemon
 A spoonful of mayonnaise
@@ -889,7 +982,7 @@ A pinch of thyme
 A sprinkle each of salt and black pepper
 # Sandwich
 2 brioche buns
-2 to 4 slices beef bacon (halal-certified)
+2 to 4 slices beef bacon
 2 slices colby jack cheese
 Lettuce
 Tomato, sliced
@@ -898,7 +991,7 @@ Pickled onions
 20 g mayonnaise
 20 g barbecue sauce
 10 g honey
-10 g dijon-style mustard made without wine
+10 g dijon-style mustard
 A few sprinkles of black pepper
 A pinch of salt`,
   steps: `Butterfly each chicken breast and cut it into two pieces (one slightly larger for the sandwich). Mix with the mayonnaise, lemon zest, thyme, pepper, salt and garlic until evenly coated.
@@ -906,10 +999,10 @@ Sear the chicken on a medium-hot griddle or cast-iron pan for 3 to 4 minutes per
 Stir all the sauce ingredients together. Extra keeps in the fridge for other sandwiches and wraps.
 Prepare the lettuce, tomato and cheese, and toast the buns on the griddle.
 Spread sauce on the toasted bun and layer the lettuce, tomato, pickled onions, chicken, bacon and Colby jack, then add more sauce on top.`,
-  notes: `About 35 minutes. Serves 2. The mayo marinade is an emulsion that helps the spices stick and brown without leaving a mayo flavor. Chicken thighs work too, as long as you cook them long enough to render the fat and connective tissue. Pork bacon is replaced with halal-certified beef bacon, and traditional Dijon contains white wine, so use a wine-free mustard. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 35 minutes. Serves 2. The mayo marinade is an emulsion that helps the spices stick and brown without leaving a mayo flavor. Chicken thighs work too, as long as you cook them long enough to render the fat and connective tissue. Pork bacon is replaced with beef bacon. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-steak-lettuce-wraps", title: "Steak lettuce wraps", servings: 1, tags: ["quick","high-protein","dinner","lunch"],
   ingredients: `# Steak
-227 g flank, skirt or flatiron steak (1/2 lb), halal-certified
+227 g flank, skirt or flatiron steak (1/2 lb)
 3 g salt (1%)
 Cooking oil, for searing
 # Citrus vinaigrette
@@ -927,7 +1020,7 @@ Add a drizzle of oil to the hot pan, add the steak and sear for several minutes 
 Mix all the vinaigrette ingredients in a small bowl until emulsified, then taste and adjust the seasoning.
 Slice the steak thinly against the grain. Pour over about half the dressing, sprinkle with sesame seeds and toss with a fork.
 Lay out several lettuce leaves and add the sliced steak to the lettuce cups.`,
-  notes: `About 30 minutes. Serves 1 to 2. The steak is a vessel for the citrusy, garlicky dressing, and any citrus works. It is also good over rice instead of lettuce. Ponzu can contain mirin, so this version uses fresh lime juice in its place; add a splash more soy sauce if you want it saltier. Use halal-certified beef. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 30 minutes. Serves 1 to 2. The steak is a vessel for the citrusy, garlicky dressing, and any citrus works. It is also good over rice instead of lettuce. Ponzu can contain mirin, so this version uses fresh lime juice in its place; add a splash more soy sauce if you want it saltier. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-pickled-onions", title: "Pickled onions", servings: 4, tags: ["vegetarian","budget","quick"],
   ingredients: `Red onions, thinly sliced (enough to fill a jar)
 1 part vinegar (distilled white or rice vinegar)
@@ -939,7 +1032,7 @@ Pour the hot liquid over the onions until they are completely submerged or the j
   notes: `About 15 minutes, plus 2 hours in the fridge. Any vinegar works, but a neutral, clear one like distilled white or rice vinegar will not change the color or flavor. Lime juice works too, though citrus juice oxidizes within a few days. Shallots come close to red onions, and the same method works for other onions and vegetables. Add chilies for heat, a little sugar for sweetness, or any spices and herbs. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-jalapeno-chopped-cheese", title: "Jalapeño chopped cheese with lime crema", servings: 1, tags: ["quick","dinner","high-protein","american","lunch"],
   ingredients: `# Beef and cheese
-180 g ground beef (1/3 lb), halal-certified
+180 g ground beef (1/3 lb)
 A sprinkle of salt
 A sprinkle of MSG
 1/4 onion, diced
@@ -960,17 +1053,17 @@ After about 2 more minutes, when the beef and onions are mostly browned, add the
 While the beef finishes, slice open the roll and spread some lime crema inside. Lay the bread on top of the meat and cheese to steam, melt and crisp for a minute, then flip it all with a spatula so the roll is on the bottom and the meat and cheese on top.
 Top with shredded lettuce and a few slices of salted tomato. Add another dollop of sauce if you like; there will be some left over.
 Wrap the roll tightly in foil and parchment so it steams like a bodega sandwich, then slice it open and eat.`,
-  notes: `About 25 minutes. Makes 1 hoagie. Part of a series of chopped cheese riffs that change the flavor or lighten the base. A fattier ground beef gives a juicier sandwich, and other condiments and toppings work fine. Use halal-certified beef. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 25 minutes. Makes 1 hoagie. Part of a series of chopped cheese riffs that change the flavor or lighten the base. A fattier ground beef gives a juicier sandwich, and other condiments and toppings work fine. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-pambazo", title: "Pambazo", servings: 2, tags: ["mexican","dinner","lunch"],
   ingredients: `# Sandwich
 2 sturdy bread rolls (pambazo, bolillo, brioche or a sturdy burger bun)
-227 g halal beef chorizo (1/2 lb)
+227 g beef chorizo (1/2 lb)
 1 yukon gold potato, diced
 Neutral oil, for searing the bread
 # Guajillo chile sauce
 4 to 6 guajillo chiles
 2 cloves garlic
-250 g chicken broth (halal-certified)
+250 g chicken broth
 Salt, to taste
 # Toppings
 Shredded lettuce
@@ -986,7 +1079,7 @@ Heat a cast-iron pan over medium heat and add the chorizo so the fat renders out
 Spoon some chile sauce onto a plate and dip the rolls to coat the outside of both halves. Heat a drizzle of oil in a pan over high heat, add the dipped bread and sear both sides, flattening the halves a little with a spatula, until toasted. Turn off the heat.
 # Assemble
 Put the chorizo and potato on the bottom half of each roll and add a spoonful or two of cotija, salsa, shredded lettuce and pickled onions. Close, slice and eat.`,
-  notes: `About 45 minutes. Serves 2. The soaked and seared bread is what makes a pambazo; without the chile sauce soak it is just a torta. The sauce adds a little heat but mostly smoky flavor, and dried ancho chilies make it milder and darker. The original used pork-based chorizo; use halal beef chorizo and halal-certified broth. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 45 minutes. Serves 2. The soaked and seared bread is what makes a pambazo; without the chile sauce soak it is just a torta. The sauce adds a little heat but mostly smoky flavor, and dried ancho chilies make it milder and darker. The original used pork-based chorizo; use beef chorizo and broth. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-spicy-garlic-noodles", title: "Spicy garlic noodles", servings: 2, tags: ["asian","quick","dinner","high-protein","budget"],
   ingredients: `# Noodle sauce
 20 g soy sauce
@@ -997,7 +1090,7 @@ Put the chorizo and potato on the bottom half of each roll and add a spoonful or
 5 g cornstarch
 # Stir-fry base
 Ramen noodles, 2 servings
-225 g ground turkey (1/2 lb), halal-certified
+225 g ground turkey (1/2 lb)
 1 red bell pepper, thinly sliced
 3 cloves garlic, crushed
 A sprinkle of red pepper flakes
@@ -1014,11 +1107,11 @@ Turn the heat to high and add the turkey, a sprinkle of salt and a sprinkle of M
 With the heat still high, add another small drizzle of oil, the bell pepper and a little salt. Stir-fry for about 60 seconds until softened and lightly charred, then return the turkey and lower the heat to medium.
 Stir the sauce and pour it around the edge of the wok. As it simmers, the cornstarch thickens it. Add the noodles and toss until well coated. If the sauce is not thick enough, keep tossing for a minute or two until it reduces and clings to the noodles.
 Finish with the sesame oil and sesame seeds, and add cilantro or scallions for color and freshness.`,
-  notes: `About 30 minutes. Makes 2 large servings. No hoisin? Some sugar works. Use another vinegar, or fish sauce or sambal in place of the soy or sriracha. Any ground meat works, and any vegetable if you slice it thin. Any long stir-fry noodle works too: fresh egg noodles (lo mein or chow mein style) or soaked rice noodles. A large deep skillet works if you have no wok; stir-fry in stages so the pan stays hot and nothing steams. Use halal-certified turkey and check bottled sauce labels for alcohol. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 30 minutes. Makes 2 large servings. No hoisin? Some sugar works. Use another vinegar, or fish sauce or sambal in place of the soy or sriracha. Any ground meat works, and any vegetable if you slice it thin. Any long stir-fry noodle works too: fresh egg noodles (lo mein or chow mein style) or soaked rice noodles. A large deep skillet works if you have no wok; stir-fry in stages so the pan stays hot and nothing steams. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-meatball-sub", title: "Meatball sub", servings: 2, tags: ["italian","dinner","high-protein","lunch"],
   ingredients: `# Meatballs
-225 g ground beef (1/2 lb), halal-certified
-225 g ground lamb (1/2 lb), halal-certified
+225 g ground beef (1/2 lb)
+225 g ground lamb (1/2 lb)
 30 g panko breadcrumbs
 15 g milk
 10 g soy sauce
@@ -1059,10 +1152,10 @@ Return the sauce to the heat and nestle in the seared meatballs. Simmer for 8 to
 # Assemble
 Slice the hoagie rolls open, leaving a hinge, and scoop some bread out of the top to make a trough for the meatballs. Spoon sauce on the top and bottom, line up 4 meatballs in each roll and top each line with 2 slices of provolone. Broil on the top oven rack until the cheese melts, or use a kitchen torch.
 Top with grated parmesan, basil and sliced pepperoncini, close the rolls, and wrap in paper or foil if you want the sandwich-shop effect.`,
-  notes: `About 1 hour. Serves 2. The bread makes or breaks this sandwich, so homemade hoagie rolls are worth it. Lamb adds complexity, but any ratio of ground meat works, including all beef. Use halal-certified beef and lamb. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 1 hour. Serves 2. The bread makes or breaks this sandwich, so homemade hoagie rolls are worth it. Lamb adds complexity, but any ratio of ground meat works, including all beef. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-smashed-sausage-hoagie", title: "Smashed Italian sausage hoagie", servings: 1, tags: ["italian","dinner","lunch"],
   ingredients: `1 hoagie roll
-180 g halal beef Italian-style sausage (about 1/3 lb), or ground beef with extra Italian seasoning
+180 g beef Italian-style sausage (about 1/3 lb), or ground beef with extra Italian seasoning
 1/2 shallot, thinly sliced
 2 slices provolone
 Marinara sauce, to taste
@@ -1072,10 +1165,10 @@ A sprinkle of Italian seasoning`,
 Heat a cast-iron pan or griddle over high heat. Flip the patty onto the hot surface, onion side down, like an Oklahoma onion smash burger. You do not need extra oil because the sausage renders its own fat. Let it sear undisturbed for a few minutes until you see light charring.
 Flip the patty, reshaping it if it falls apart. Add a few spoonfuls of marinara and the two slices of provolone, which help glue it together. Add a splash of water, cover with a lid, foil or metal bowl, and let the steam melt the cheese and finish cooking everything. Turn off the heat and sprinkle with Italian seasoning.
 Warm or toast the roll, split it and spread more marinara inside, then add the cheesy sausage patty. Top with pickled onions, wrap tightly in foil to steam and soften, and eat warm.`,
-  notes: `About 30 minutes. Makes 1 sandwich. A way to use up fridge leftovers: a cross between a chopped cheese, an Oklahoma onion smashburger and a meatball sub. The original used pork Italian sausage; use halal beef Italian-style sausage, or plain halal ground beef with extra Italian seasoning (or oregano, garlic powder, onion powder and red pepper flakes). Any red sauce or pesto works, and crunchy toppings like pickled banana peppers or shredded lettuce are welcome. Sprinkling spice on the melted cheese helps release its aroma. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 30 minutes. Makes 1 sandwich. A way to use up fridge leftovers: a cross between a chopped cheese, an Oklahoma onion smashburger and a meatball sub. The original used pork Italian sausage; use beef Italian-style sausage, or plain ground beef with extra Italian seasoning (or oregano, garlic powder, onion powder and red pepper flakes). Any red sauce or pesto works, and crunchy toppings like pickled banana peppers or shredded lettuce are welcome. Sprinkling spice on the melted cheese helps release its aroma. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-chipotle-chicken-thighs", title: "Chipotle chicken thighs", servings: 6, tags: ["mexican","high-protein","meal-prep"],
   ingredients: `# Chicken
-1400 g chicken thighs (about 3 lb), halal-certified
+1400 g chicken thighs (about 3 lb)
 14 g salt (1%)
 Neutral oil, for searing
 # Chipotle seasoning
@@ -1087,7 +1180,7 @@ Heat a pan over medium-high heat and coat the surface with a thin layer of neutr
 If it is too watery, raise the heat to reduce the moisture. If the pan is too dry, add a splash of water to deglaze the stuck bits and prevent burning.
 When the chicken is cooked and the seasoning clings to each piece, take it off the heat.
 Eat it right away, or portion it into airtight containers and keep it in the fridge to use through the week.`,
-  notes: `About 30 minutes. Makes about 6 portions (3 lb of thighs). One flavorful protein to use in tacos, sandwiches and bowls all week. Chipotles in adobo give a gentle to medium kick; use fewer, or swap in paprika for a completely mild version. Use whatever seasonings you have, or cook the chicken plain with salt and season it later. Thighs resist overcooking and reheat better than breasts. Use halal-certified chicken. Use it in tacos, rice bowls, sandwiches or pita wraps all week. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+  notes: `About 30 minutes. Makes about 6 portions (3 lb of thighs). One flavorful protein to use in tacos, sandwiches and bowls all week. Chipotles in adobo give a gentle to medium kick; use fewer, or swap in paprika for a completely mild version. Use whatever seasonings you have, or cook the chicken plain with salt and season it later. Thighs resist overcooking and reheat better than breasts. Use it in tacos, rice bowls, sandwiches or pita wraps all week. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-mushroom-risotto", title: "Mushroom risotto", servings: 2, tags: ["italian","dinner"],
   ingredients: `# Aromatic base
 450 g mushrooms (1 lb), chopped
@@ -1097,7 +1190,7 @@ Eat it right away, or portion it into airtight containers and keep it in the fri
 1/2 onion, grated
 # Rice and cooking liquid
 200 g arborio rice
-600 to 800 g broth or water (halal-certified if using bouillon)
+600 to 800 g broth or water (if using bouillon)
 # Finish
 40 g parmesan (parmigiano reggiano), finely grated
 30 g cold butter, cubed
@@ -1127,14 +1220,14 @@ Keep the first batch hot and crisp on a wire rack set on a baking sheet in a 93 
   notes: `About 45 minutes. Serves 4 to 6. Boiling first washes away surface sugars that would brown instead of crisp, and frying twice bursts and gelatinizes the starch, which sets into a thicker crust on the second fry. Use plain vegetable oil rather than beef tallow. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-quick-mayo", title: "Small-batch mayo", servings: 4, tags: ["budget","quick"],
   ingredients: `1 egg yolk, at room temperature
-1/2 tsp mustard (wine-free)
+1/2 tsp mustard
 2 tsp lemon juice
 1/4 tsp salt
 120 ml neutral oil`,
   steps: `Whisk or blend the yolk, mustard, lemon juice and salt for 10 seconds in a tall jar.
 With the blender running (or whisking hard), add the oil in a very thin stream until the mayo is thick and creamy.
 Taste, adjust the salt and lemon, and keep it cold.`,
-  notes: `Makes about 1/2 cup and keeps for 3 to 4 days in the fridge. It uses a raw yolk, so use a pasteurized egg if you are serving young children, pregnant guests or anyone with a weak immune system. Check the mustard label, since some Dijon mustards contain wine.` },
+  notes: `Makes about 1/2 cup and keeps for 3 to 4 days in the fridge. It uses a raw yolk, so use a pasteurized egg if you are serving young children, pregnant guests or anyone with a weak immune system.` },
 { id: "c-tuna-salad", title: "Tuna salad", servings: 3, tags: ["high-protein","quick","lunch","budget"],
   ingredients: `2 cans tuna, drained (about 300 g)
 @c-quick-mayo x1 Small-batch mayo
