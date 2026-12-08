@@ -162,8 +162,17 @@ nav a[aria-current] span{filter:none;opacity:1}
 .sbp{margin:8px 0;padding:10px 12px;background:var(--sf);border-radius:10px;font-size:15px}
 .sbp p,.list li>p{margin:0 0 8px}
 .sbp small,.list li>p small{color:var(--mu)}
-.hl{font-size:11px;color:var(--ink);background:var(--ac);border-radius:999px;padding:1px 8px;margin-inline-start:6px}
 .list li>p{padding:14px 18px 6px}
+.plist li{flex-wrap:wrap}
+.psv{flex:1 1 100%;display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px;margin:-6px 0 8px}
+.psv .stepper button{width:36px;height:36px;font-size:18px}
+.psv .sn{min-width:28px;text-align:center;color:var(--tx);font-weight:600}
+.psv small{font-size:12px}
+.mrec{margin:-6px 0 14px;font-size:15px}
+.mrec a{display:inline-block;color:var(--ac);margin-inline-end:14px;padding:4px 0}
+.addr{flex:1 1 100%}
+.addr .srch{margin:0 0 6px}
+.addr .ghost{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -179,7 +188,7 @@ const ING = {};
 K.ingredients.forEach(l => { const [id, n, c, a, s] = l.split('|'); ING[id] = { id, n, c, a: a ? a.split(',') : [], s: !!s }; });
 let customs = ls('fk-ing', []); customs.forEach(x => ING[x.id] = x);
 const saveIng = () => sset('fk-ing', customs);
-let cur = null, pick = {}, adding = null, extras = ls('fk-extras2', {});
+let cur = null, pick = {}, adding = null, extras = ls('fk-extras2', {}), rpick = {}, addingR = null, recx = ls('fk-recx', {}), rlib = {};
 const save = () => sset('fk-extras2', extras);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const parse = o => {
@@ -187,7 +196,7 @@ const parse = o => {
   const base = ns[0] + ns.slice(1).map(x => ' & ' + x.toLowerCase()).join('');
   return { ids, l: t[0] === '=' ? t.slice(1) : t[0] === '+' ? base + ' ' + t.slice(1) : t ? cap(t + ' ' + base.toLowerCase()) : base };
 };
-const D = K.frameworks.map(f => ({ ...f, slots: f.slots.map(([name, c, o]) => { const options = [], map = {}; o.split(',').forEach(x => { const p = parse(x); options.push(p.l); map[p.l] = p.ids; }); return { name, c, options, map }; }) }));
+const D = K.frameworks.map(f => ({ ...f, slots: f.slots.map(([name, c, o]) => { const options = [], map = {}, recs = []; o.split(',').forEach(x => { if (x[0] === '@') return recs.push(x.slice(1)); const p = parse(x); options.push(p.l); map[p.l] = p.ids; }); return { name, c, options, map, recs }; }) }));
 const byName = n => (Object.values(ING).find(x => x.n === n) || {}).id;
 const idsOf = (s, l) => s.map[l] || [byName(l)];
 // Extra options for a slot: ingredients added there, plus every custom ingredient of the slot's category.
@@ -195,12 +204,14 @@ const mineFor = (f, i) => { const s = f.slots[i], ids = new Set([...((extras[f.i
 const mine = i => mineFor(cur, i);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function detail(f) {
-  cur = f; pick = {}; adding = null;
-  if (preload) { f.slots.forEach((s, i) => { const o = s.options.concat(mine(i)).filter(x => owned(idsOf(s, x))); if (o.length) pick[i] = o; }); preload = false; } document.title = f.name + ' · Framework Kitchen';
+async function detail(f) {
+  cur = f; pick = {}; rpick = {}; adding = null; addingR = null;
+  try { rlib = Object.fromEntries((await all()).map(x => [x.id, x])); } catch (e) { rlib = {}; }
+  if (cur !== f) return;
+  if (preload) { f.slots.forEach((s, i) => { const o = s.options.concat(mine(i)).filter(x => owned(idsOf(s, x))); if (o.length) pick[i] = o; const r = recIds(f, i, rlib).filter(id => recFull(rlib[id], rlib)); if (r.length) rpick[i] = r; }); preload = false; } document.title = f.name + ' · Framework Kitchen';
   app.innerHTML = `<a class="back" href="#/">‹ All frameworks</a>
   <h1>${esc(f.name)}</h1><p class="sub">${esc(f.blurb)}</p>
-  <section class="meal" aria-live="polite"><h2>Your meal</h2><p id="meal" dir="auto"></p><button id="shuf">Shuffle</button><button id="save2r" class="ghost">Save as recipe</button></section>
+  <section class="meal" aria-live="polite"><h2>Your meal</h2><p id="meal" dir="auto"></p><div id="mrec" class="mrec"></div><button id="shuf">Shuffle</button><button id="save2r" class="ghost">Save as recipe</button></section>
   <div id="slots"></div>`;
   slots();
 }
@@ -208,18 +219,39 @@ function detail(f) {
 function slots() {
   document.getElementById('slots').innerHTML = cur.slots.map((s, i) => {
     const chip = (o, mineChip) => `<button class="opt" data-i="${i}" data-o="${esc(o)}" aria-pressed="${(pick[i] || []).includes(o)}" dir="auto">${esc(o)}${mineChip ? '<span class="x" data-r="1" aria-label="Remove">×</span>' : ''}</button>`;
+    const rchip = id => `<button class="opt rec" data-i="${i}" data-rid="${esc(id)}" aria-pressed="${(rpick[i] || []).includes(id)}" dir="auto">📖 ${esc(rlib[id].title)}${((recx[cur.id] || {})[i] || []).includes(id) ? '<span class="x" data-rr="1" aria-label="Remove">×</span>' : ''}</button>`;
     const add = adding === i
       ? `<form class="add" data-i="${i}"><input name="v" dir="auto" placeholder="Add your own" maxlength="40" autocomplete="off" required><button class="go">Add</button></form>`
-      : `<button class="plus" data-add="${i}" aria-label="Add your own ${esc(s.name)}">+</button>`;
-    return `<section class="slot"><h2>${esc(s.name)}</h2><div class="opts">${s.options.map(o => chip(o)).join('')}${mine(i).map(o => chip(o, 1)).join('')}${add}</div></section>`;
+      : addingR === i ? `<div class="addr"><input class="srch" data-rq="${i}" dir="auto" placeholder="Search your recipes" autocomplete="off" aria-label="Search recipes"><div class="rres"></div><button type="button" class="ghost nm" data-rcancel="1">Cancel</button></div>`
+      : `<button class="plus" data-add="${i}" aria-label="Add your own ${esc(s.name)}">+</button>${Object.keys(rlib).length ? `<button class="plus" data-addr="${i}" aria-label="Add a recipe to ${esc(s.name)}">📖</button>` : ''}`;
+    return `<section class="slot"><h2>${esc(s.name)}</h2><div class="opts">${s.options.map(o => chip(o)).join('')}${mine(i).map(o => chip(o, 1)).join('')}${recIds(cur, i, rlib).map(rchip).join('')}${add}</div></section>`;
   }).join('');
   const inp = document.querySelector('.add input'); if (inp) inp.focus();
-  const m = cur.slots.flatMap((s, i) => pick[i] || []);
+  const ri = document.querySelector('.addr input'); if (ri) { ri.focus(); rfill(ri); }
+  const rs = cur.slots.flatMap((s, i) => (rpick[i] || []).filter(id => rlib[id])), m = cur.slots.flatMap((s, i) => [...(pick[i] || []), ...(rpick[i] || []).filter(id => rlib[id]).map(id => rlib[id].title)]);
   document.getElementById('meal').textContent = m.length ? m.join(', ') : 'Pick as many options as you like from each slot.';
+  document.getElementById('mrec').innerHTML = [...new Set(rs)].map(id => `<a href="#/r/${esc(id)}" dir="auto">📖 ${esc(rlib[id].title)} ›</a>`).join('');
 }
 
+function rfill(inp) {
+  const box = inp.parentElement.querySelector('.rres'), i = +inp.dataset.rq, T = norm(inp.value).split(' ').filter(Boolean), used = new Set(recIds(cur, i, rlib));
+  const rs = Object.values(rlib).filter(r => !used.has(r.id) && T.every(t => norm(r.title + ' ' + (r.tags || []).join(' ')).includes(t))).sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.at - a.at);
+  box.innerHTML = rs.slice(0, 6).map(r => `<button type="button" class="pr" data-rpick="${esc(r.id)}" data-i="${i}"><span dir="auto">${esc(r.title)}</span><small>${r.fav ? '★ ' : ''}add</small></button>`).join('') + (rs.length > 6 ? `<p class="more">${rs.length - 6} more. Keep typing to narrow it down.</p>` : '') || '<p class="more">No recipes match.</p>';
+}
+app.addEventListener('input', e => { if (e.target.dataset.rq !== undefined && cur) rfill(e.target); });
 app.onclick = e => {
   if (!cur) return;
+  const rb = e.target.closest('[data-rid]');
+  if (rb) {
+    const i = rb.dataset.i, id = rb.dataset.rid;
+    if (e.target.dataset.rr) { const ex = (recx[cur.id] = recx[cur.id] || {}); ex[i] = (ex[i] || []).filter(x => x !== id); sset('fk-recx', recx); rpick[i] = (rpick[i] || []).filter(x => x !== id); }
+    else { const p = rpick[i] || []; rpick[i] = p.includes(id) ? p.filter(x => x !== id) : [...p, id]; }
+    return slots();
+  }
+  if (e.target.dataset.addr) { addingR = +e.target.dataset.addr; adding = null; return slots(); }
+  if (e.target.dataset.rcancel) { addingR = null; return slots(); }
+  const rp = e.target.closest('[data-rpick]');
+  if (rp && !rp.closest('.pf')) { const i = rp.dataset.i, id = rp.dataset.rpick, ex = (recx[cur.id] = recx[cur.id] || {}); ex[i] = [...(ex[i] || []), id]; sset('fk-recx', recx); rpick[i] = [...(rpick[i] || []), id]; addingR = null; return slots(); }
   const t = e.target, b = t.closest('.opt');
   if (b && t.dataset.r) {
     const i = b.dataset.i, o = b.dataset.o, id = byName(o);
@@ -232,8 +264,8 @@ app.onclick = e => {
     pick[i] = (pick[i] || []).filter(v => v !== o); return slots();
   }
   if (b) { const i = b.dataset.i, o = b.dataset.o, p = pick[i] || []; pick[i] = p.includes(o) ? p.filter(v => v !== o) : [...p, o]; return slots(); }
-  if (t.dataset.add) { adding = +t.dataset.add; return slots(); }
-  if (t.id === 'shuf') { cur.slots.forEach((s, i) => { const all = [...s.options, ...mine(i)]; pick[i] = [all[Math.random() * all.length | 0]]; }); slots(); }
+  if (t.dataset.add) { adding = +t.dataset.add; addingR = null; return slots(); }
+  if (t.id === 'shuf') { cur.slots.forEach((s, i) => { const all = [...s.options, ...mine(i)].map(o => [o, 0]).concat(recIds(cur, i, rlib).map(id => [id, 1])), c = all[Math.random() * all.length | 0]; pick[i] = c[1] ? [] : [c[0]]; rpick[i] = c[1] ? [c[0]] : []; }); slots(); }
 };
 
 app.onsubmit = e => {
@@ -314,7 +346,7 @@ async function saveRecipe(f) {
 
 app.addEventListener('click', async e => {
   const t = e.target;
-  if (t.id === 'save2r' && cur) { draft = { servings: 2, title: cur.name, ingredients: cur.slots.flatMap((s, i) => pick[i] || []).join('\n'), steps: '', notes: '' }; location.hash = '#/r/new'; }
+  if (t.id === 'save2r' && cur) { draft = { servings: 2, title: cur.name, ingredients: cur.slots.flatMap((s, i) => [...(pick[i] || []), ...(rpick[i] || []).filter(id => rlib[id]).map(id => '@' + id + ' x1 ' + rlib[id].title)]).join('\n'), steps: '', notes: '' }; location.hash = '#/r/new'; }
   if (t.dataset.sv) { sv = Math.max(Math.min(sv, 1), sv + +t.dataset.sv); showRecipe(); }
   if (t.dataset.cu) { customOpen = !customOpen; showRecipe(); }
   if (t.dataset.del) {
@@ -336,19 +368,22 @@ app.addEventListener('input', e => {
 let have = ls('fk-have2', []), plan = ls('fk-plan', {}), preload = false, padd = null;
 let pq = '', pcat = '', pres = false, prs = [];
 const owned = ids => ids.every(id => have.includes(id) || always.includes(id));
+const haveNames = () => have.flatMap(id => ING[id] ? [ING[id].n, ...ING[id].a] : []).map(x => x.toLowerCase());
+const recIds = (f, i, lib) => [...new Set([...(f.slots[i].recs || []), ...((recx[f.id] || {})[i] || [])])].filter(id => lib[id]);
+const recFull = (r, lib) => { const nm = haveNames(), L = flatLines(r, lib); return L.length > 0 && L.every(l => nm.some(h => l.toLowerCase().includes(h))); };
 const CC = { pro: '#c8553d', veg: '#6b9a4f', grain: '#c9a45c', dairy: '#e6d29a', fruit: '#8e5a8c', sauce: '#d9822b', herb: '#5fb59a', other: '#7d8a94' };
 
 function calc() {
-  const names = have.flatMap(id => ING[id] ? [ING[id].n, ...ING[id].a] : []).map(x => x.toLowerCase());
-  const fw = D.map(f => { const miss = f.slots.filter((s, i) => !s.options.concat(mineFor(f, i)).some(l => owned(idsOf(s, l)))); return { f, miss, n: f.slots.length - miss.length }; }).filter(x => x.n);
-  const rmapP = Object.fromEntries(prs.map(x => [x.id, x])); const rr = prs.map(r => { const L = flatLines(r, rmapP); return { r, t: L.length, n: L.filter(l => names.some(h => l.toLowerCase().includes(h))).length }; }).filter(x => x.n).sort((a, b) => b.n / b.t - a.n / a.t);
+  const names = haveNames(), rmapP = Object.fromEntries(prs.map(x => [x.id, x]));
+  const fw = D.map(f => { const miss = f.slots.filter((s, i) => !s.options.concat(mineFor(f, i)).some(l => owned(idsOf(s, l))) && !recIds(f, i, rmapP).some(id => recFull(rmapP[id], rmapP))); return { f, miss, n: f.slots.length - miss.length }; }).filter(x => x.n);
+  const rr = prs.map(r => { const L = flatLines(r, rmapP); return { r, t: L.length, n: L.filter(l => names.some(h => l.toLowerCase().includes(h))).length }; }).filter(x => x.n).sort((a, b) => b.n / b.t - a.n / a.t);
   return { fw, rr };
 }
 
 async function pantry() {
   cur = null; prs = await all().catch(() => []);
   if (pres) return results();
-  app.innerHTML = `<h1>Pantry</h1><p class="sub">Tick what you have. Search by name or category. <a href="#/settings">${always.length} always-available ingredients</a> are counted automatically. Missing something? <a href="#/subs">Browse substitutions</a>.</p>
+  app.innerHTML = `<h1>Pantry</h1><p class="sub">Tick what you have. Search by name or category. <a href="#/settings">${always.length} always-available ingredients</a> are counted automatically.</p><a class="btn" href="#/subs">🔄 Substitutions</a>
   <div id="pk"></div>
   <input id="pq" type="search" class="srch" dir="auto" placeholder="Search: egg, protein, بيض…" value="${esc(pq)}" autocomplete="off" aria-label="Search ingredients">
   <div class="cats">${[['', 'All'], ...K.categories].map(([c, n]) => `<button class="cat" data-pc="${c}" aria-pressed="${pcat === c}">${n}</button>`).join('')}</div>
@@ -394,9 +429,9 @@ app.addEventListener('submit', e => {
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'All day'];
 async function planner() {
-  sortPlan(); cur = null; const rs = (await all()).sort((a, b) => b.at - a.at);
+  sortPlan(); cur = null; const rs = (await all()).sort((a, b) => b.at - a.at), rsv = Object.fromEntries(rs.map(r => [r.id, r.servings]));
   app.innerHTML = `<h1>Meal plan</h1><p class="sub">Your week, repeated. Add recipes or frameworks to a day.</p><a class="btn" href="#/grocery">🛒 Grocery list</a>
-  ${order().map(i => `<section class="day"><h2>${DAYS[i]}${i === todayIdx() ? '<span class="n">Today</span>' : ''}</h2><ul class="plist">${(plan[i] || []).map((e, j) => `<li>${entry(e)}<button class="x2" data-pd="${i}.${j}" aria-label="Remove">×</button></li>`).join('')}</ul>
+  ${order().map(i => `<section class="day"><h2>${DAYS[i]}${i === todayIdx() ? '<span class="n">Today</span>' : ''}</h2><ul class="plist">${(plan[i] || []).map((e, j) => `<li>${entry(e)}<button class="x2" data-pd="${i}.${j}" aria-label="Remove">×</button>${svRow(e, i, j, rsv)}</li>`).join('')}</ul>
   ${padd === i ? `<div class="pf" data-d="${i}"><select name="m" aria-label="Meal">${MEALS.map(m => `<option>${m}</option>`).join('')}</select><button type="button" class="ghost nm" data-pcancel="1">Cancel</button><input class="pin" dir="auto" placeholder="Search recipes and frameworks, or type a note" autocomplete="off" aria-label="Search"><div class="pres"></div></div>` : `<button class="ghost nm" data-pa="${i}">Add meal</button>`}</section>`).join('')}
   <button class="ghost nm" data-pclear="1">Clear week</button>`;
   prp = rs; if (padd !== null) { presults(); const pi = document.querySelector('.pin'); if (pi) pi.focus(); }
@@ -404,7 +439,7 @@ async function planner() {
 
 async function exportAll() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', v: 2, recipes: await all(), ing: customs, extras, have, always, plan })], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', v: 2, recipes: await all(), ing: customs, extras, recx, have, always, plan })], { type: 'application/json' }));
   a.download = 'framework-kitchen-backup.json'; a.click();
 }
 async function importAll(file) {
@@ -413,7 +448,7 @@ async function importAll(file) {
     for (const r of d.recipes || []) await put(r);
     if (d.v === 2) {
       (d.ing || []).forEach(x => { if (!ING[x.id]) { ING[x.id] = x; customs.push(x); } });
-      extras = d.extras || extras; have = d.have || have; if (Array.isArray(d.always)) always = d.always; saveIng(); save(); sset('fk-have2', have); sset('fk-always', always);
+      extras = d.extras || extras; if (d.recx) { recx = d.recx; sset('fk-recx', recx); } have = d.have || have; if (Array.isArray(d.always)) always = d.always; saveIng(); save(); sset('fk-have2', have); sset('fk-always', always);
     }
     plan = d.plan || plan; sset('fk-plan', plan);
     alert('Backup restored.'); recipes();
@@ -431,6 +466,13 @@ app.addEventListener('click', async e => {
   if (t.dataset.pd) { const [i, j] = t.dataset.pd.split('.'); plan[i].splice(j, 1); sset('fk-plan', plan); planner(); }
   if (t.dataset.pclear && confirm('Clear the whole week?')) { plan = {}; sset('fk-plan', plan); planner(); }
   if (t.id === 'exp') exportAll();
+  const sp = t.closest('[data-psv]');
+  if (sp) {
+    const [i, j, d] = sp.dataset.psv.split('.'), e = plan[i] && plan[i][j]; if (!e) return;
+    const base = svBase(e, Object.fromEntries(prp.map(r => [r.id, r.servings])));
+    e.s = Math.max(Math.min(base, 1), base + +d); sset('fk-plan', plan);
+    const w = sp.closest('.psv'); w.querySelector('.sn').textContent = fmt(e.s); const sm = w.querySelector('small'); if (sm) sm.remove();
+  }
 });
 app.addEventListener('submit', e => {
   const f = e.target; if (!f.classList.contains('pf')) return;
@@ -445,7 +487,7 @@ const norm = s => s.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').re
 let weekStart = ls('fk-ws', 0), always = ls('fk-always', null) || Object.values(ING).filter(x => x.s).map(x => x.id);
 const todayIdx = () => (new Date().getDay() + 6) % 7;
 const order = () => [...Array(7).keys()].map(k => (weekStart + k) % 7);
-const todayCard = () => { sortPlan(); const te = plan[todayIdx()] || []; return te.length ? `<section class="today"><h2>Today<span class="n">${DAYS[todayIdx()]}</span></h2><ul>${te.map(e => `<li>${entry(e)}</li>`).join('')}</ul></section>` : ''; };
+const todayCard = () => { sortPlan(); const te = plan[todayIdx()] || []; return te.length ? `<section class="today"><h2>Today<span class="n">${DAYS[todayIdx()]}</span></h2><ul>${te.map(e => `<li>${entry(e, 1)}</li>`).join('')}</ul></section>` : ''; };
 
 async function seed() {
   const done = ls('fk-seeded', []);
@@ -460,7 +502,10 @@ async function seed() {
 const BASE_TAGS = ['quick', 'budget', 'high-protein', 'egyptian', 'asian', 'breakfast', 'lunch', 'dinner', 'vegetarian', 'snack'];
 const parseTags = s => [...new Set(s.split(/[,،]/).map(x => x.trim().toLowerCase()).filter(Boolean))];
 let fq = '', ftag = '', rq = '', rtag = '', prsAll = [];
-const entry = e => e.k === 'n' ? `<span class="pn" dir="auto"><b>${e.m}</b>${esc(e.n)}</span>` : `<a href="#/${e.k === 'r' ? 'r/' : ''}${e.id}" dir="auto"><b>${e.m}</b>${esc(e.n)}</a>`;
+const svTxt = e => e.s ? `<span class="n" dir="ltr">${fmt(e.s)} serving${e.s == 1 ? '' : 's'}</span>` : '';
+const svBase = (e, rsv) => e.s || (e.k === 'r' && rsv[e.id]) || 1;
+const svRow = (e, i, j, rsv) => e.k === 'n' ? '' : `<div class="psv"><span>Servings</span><div class="stepper"><button type="button" data-psv="${i}.${j}.-1" aria-label="Fewer servings">−</button><span class="sn">${fmt(svBase(e, rsv))}</span><button type="button" data-psv="${i}.${j}.1" aria-label="More servings">+</button></div>${e.k === 'r' && !e.s ? '<small>recipe default</small>' : ''}</div>`;
+const entry = (e, sv) => e.k === 'n' ? `<span class="pn" dir="auto"><b>${e.m}</b><bdi>${esc(e.n)}</bdi></span>` : `<a href="#/${e.k === 'r' ? 'r/' : ''}${e.id}" dir="auto"><b>${e.m}</b><bdi>${esc(e.n)}</bdi>${sv ? svTxt(e) : ''}</a>`;
 
 function home() {
   cur = null; document.title = 'Framework Kitchen';
@@ -735,12 +780,12 @@ async function groceryView() {
   cur = null; sortPlan(); const map = Object.fromEntries((await all()).map(x => [x.id, x]));
   const src = [], fws = [];
   order().forEach(i => (plan[i] || []).forEach((e, j) => {
-    if (e.k === 'r' && map[e.id]) src.push({ key: 'p' + i + '.' + j, label: e.n + ' · ' + DAYS[i].slice(0, 3), rec: map[e.id] });
+    if (e.k === 'r' && map[e.id]) src.push({ key: 'p' + i + '.' + j, label: e.n + ' · ' + DAYS[i].slice(0, 3) + (e.s ? ' · for ' + fmt(e.s) : ''), rec: map[e.id], k: e.s ? e.s / map[e.id].servings : 1 });
     else if (e.k === 'f') fws.push(e.n);
   }));
   gro.rec.filter(id => map[id]).forEach(id => src.push({ key: 'x' + id, label: map[id].title, rec: map[id], x: id }));
   const idx = aliasIndex(), items = {};
-  src.filter(s => !gro.off[s.key]).forEach(s => flatScaled(s.rec, map).forEach(l => addItem(items, l, s.label, idx)));
+  src.filter(s => !gro.off[s.key]).forEach(s => flatScaled(s.rec, map, s.k || 1).forEach(l => addItem(items, l, s.label, idx)));
   const catOf = x => { const c = x.id && ING[x.id] ? ING[x.id].c : 'other'; return GCATS.some(g => g[0] === c) ? c : 'other'; };
   const buy = [], got = [];
   Object.entries(items).forEach(([key, it]) => { const o = { key, ...it, text: itemText(it) }; (it.id && (have.includes(it.id) || always.includes(it.id)) ? got : buy).push(o); });
@@ -779,7 +824,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.2c</p>`;
+  <p class="sub gap">Framework Kitchen v2.3.2</p>`;
   alist();
 }
 function alist() {
@@ -849,14 +894,16 @@ app.addEventListener('click', e => {
 // ---- v2.2c: substitution catalogue ----
 let sq = '', stag = '', AIDX = null, AIDXN = 0;
 const getIdx = () => { const n = Object.keys(ING).length; if (!AIDX || AIDXN !== n) { AIDX = aliasIndex(); AIDXN = n; } return AIDX; };
-const STAG = { halal: 'Halal swaps', 'alcohol-free': 'Alcohol-free', 'dairy-free': 'Dairy-free', 'egg-free': 'Egg-free', bake: 'Baking', cook: 'Cooking' };
+const STAG = { alcohol: 'Alcohol', dairy: 'Dairy', sauces: 'Sauces', acids: 'Acids', spices: 'Spices', grains: 'Grains', vegetables: 'Vegetables', fats: 'Fats', sweeteners: 'Sweeteners', 'dairy-free': 'Dairy-free', 'egg-free': 'Egg-free', bake: 'Baking', cook: 'Cooking' };
 const SUBS = (K.substitutions || []).map(l => { const [f, u, n, t] = l.split('|'); return { fs: f.split('/').map(x => x.trim()), u: u.split(';').map(x => x.trim()), n: n || '', t: (t || '').split(',').filter(Boolean) }; });
-function subIds() { if (!SUBS.ids) { SUBS.ids = true; SUBS.forEach(e => e.ids = e.fs.map(f => matchIng(f, getIdx())).filter(Boolean)); } }
+const isCanon = (f, id) => [ING[id].n, ING[id].n + 's', ING[id].n + 'es'].some(x => norm(x) === norm(f));
+function subIds() { if (!SUBS.ids) { SUBS.ids = true; SUBS.forEach(e => { const m = e.fs.map(f => [f, matchIng(f, getIdx())]).filter(x => x[1]); e.ids = m.map(x => x[1]); e.canon = m.filter(x => isCanon(x[0], x[1])).map(x => x[1]); }); } }
 function entriesFor(l) {
-  subIds(); const id = matchIng(l, getIdx()), T = ' ' + norm(l.replace(/[(),.;:]/g, ' ')) + ' ';
-  return SUBS.filter(e => id ? e.ids.includes(id) : e.fs.some(f => T.includes(' ' + norm(f) + ' ')));
+  subIds(); const id = matchIng(l, getIdx()), T = ' ' + norm(l.replace(/[(),.;:]/g, ' ')) + ' ', has = f => T.includes(' ' + norm(f) + ' ');
+  // A swap written for one variant (chicken breast) must not show on a line that names another variant (chicken thighs).
+  return SUBS.filter(e => id ? e.ids.includes(id) && (e.canon.includes(id) || e.fs.some(has) || !ING[id].a.some(a => /[a-z]/i.test(a) && has(a))) : e.fs.some(has));
 }
-const subCard = e => `<p><b dir="auto">${esc(e.fs.join(' / '))}</b>${e.t.includes('halal') ? ' <span class="hl">halal swap</span>' : ''}<br>${e.u.map(x => '• ' + esc(x)).join('<br>')}${e.n ? `<br><small>${esc(e.n)}</small>` : ''}</p>`;
+const subCard = e => `<p><b dir="auto">${esc(e.fs.join(' / '))}</b><br>${e.u.map(x => '• ' + esc(x)).join('<br>')}${e.n ? `<br><small>${esc(e.n)}</small>` : ''}</p>`;
 const subHtml = l => { const es = entriesFor(l); return es.length ? `<details class="sb"><summary aria-label="Substitutes">↔ substitutes</summary><div class="sbp">${es.map(subCard).join('')}</div></details>` : ''; };
 
 function subsView() {
