@@ -176,6 +176,13 @@ nav a[aria-current] span{filter:none;opacity:1}
 .hero.fw{max-height:280px}
 .fwl a{display:flex;gap:14px;align-items:center;padding:14px 16px}
 .fwl img,.fwl .ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--sf);flex:none}
+.catwrap{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.catwrap .cats{flex:1;margin-bottom:0}
+.ctgl{flex:none;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mu)}
+.ctgl svg{transition:transform .2s}
+.catwrap.off .ctgl svg{transform:rotate(180deg)}
+.catwrap.off .cat[aria-pressed=false]{display:none}
+@media (prefers-reduced-motion:reduce){.ctgl svg{transition:none}}
 </style>
 </head>
 <body>
@@ -209,6 +216,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 // Built-in pictures: K.images lists "recipe-id:WxH"; files are img/<id>.jpg (full size) and img/t/<id>.jpg (thumbnail). A picture the user added to a recipe wins.
 const IMG = {}; (K.images || []).forEach(s => { const [id, wh = ''] = s.split(':'), [w, h] = wh.split('x'); IMG[id] = { w: +w || 0, h: +h || 0 }; });
 const heroHtml = (r, cls) => { const src = r.photo || (IMG[r.id] ? 'img/' + r.id + '.jpg' : ''); if (!src) return ''; const d = !r.photo && IMG[r.id]; return `<img class="hero${cls ? ' ' + cls : ''}" src="${src}" alt=""${d && d.w ? ` width="${d.w}" height="${d.h}"` : ''} onerror="this.remove()">`; };
+// Filter chip rows can be collapsed with an arrow; the choice is remembered per page. A collapsed row still shows the active filter.
+const chipOff = ls('fk-chipsoff', {});
+const chipRow = (k, chips) => `<div class="catwrap${chipOff[k] ? ' off' : ''}"><div class="cats">${chips}</div><button type="button" class="ctgl" data-ctgl="${k}" aria-expanded="${!chipOff[k]}" aria-label="Show or hide the tag chips"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>`;
 const thumbHtml = r => { const s = r.photo || (IMG[r.id] ? 'img/t/' + r.id + '.jpg' : ''); return s ? `<img src="${s}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=ph></span>'">` : '<span class="ph"></span>'; };
 
 async function detail(f) {
@@ -246,6 +256,10 @@ function rfill(inp) {
   box.innerHTML = rs.slice(0, 6).map(r => `<button type="button" class="pr" data-rpick="${esc(r.id)}" data-i="${i}"><span dir="auto">${esc(r.title)}</span><small>${r.fav ? '★ ' : ''}add</small></button>`).join('') + (rs.length > 6 ? `<p class="more">${rs.length - 6} more. Keep typing to narrow it down.</p>` : '') || '<p class="more">No recipes match.</p>';
 }
 app.addEventListener('input', e => { if (e.target.dataset.rq !== undefined && cur) rfill(e.target); });
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-ctgl]'); if (!b) return;
+  const off = b.closest('.catwrap').classList.toggle('off'); chipOff[b.dataset.ctgl] = off; sset('fk-chipsoff', chipOff); b.setAttribute('aria-expanded', !off);
+});
 app.onclick = e => {
   if (!cur) return;
   const rb = e.target.closest('[data-rid]');
@@ -519,7 +533,7 @@ function home() {
   const tg = [...new Set(D.flatMap(f => (f.tags || '').split(',').filter(Boolean)))].sort();
   app.innerHTML = `<h1>Framework Kitchen</h1><p class="sub">Learn the formula, then cook with what you have.</p>${todayCard()}
   <input id="fq" type="search" class="srch" dir="auto" placeholder="Search frameworks or ingredients" value="${esc(fq)}" aria-label="Search frameworks">
-  <div class="cats">${[['', 'All'], ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${ftag === c}">${esc(n)}</button>`).join('')}</div>
+  ${chipRow('f', [['', 'All'], ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${ftag === c}">${esc(n)}</button>`).join(''))}
   <ul class="list fwl" id="fl"></ul>`;
   flist();
 }
@@ -534,7 +548,7 @@ async function recipes() {
   const tags = [...new Set(prsAll.flatMap(r => r.tags || []))].sort();
   app.innerHTML = `<h1>Recipes</h1><p class="sub">Your recipes are stored on this device.</p><a class="btn" href="#/r/new">New recipe</a><label class="ghost">Import recipe<input type="file" id="irf" accept=".json,.txt,application/json,text/plain" hidden></label>
   <input id="rq" type="search" class="srch" dir="auto" placeholder="Search recipes or ingredients" value="${esc(rq)}" aria-label="Search recipes">
-  <div class="cats">${[['', 'All'], ['*fav', '★ Favorites'], ...tags.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-rt="${esc(c)}" aria-pressed="${rtag === c}">${esc(n)}</button>`).join('')}</div>
+  ${chipRow('r', [['', 'All'], ['*fav', '★ Favorites'], ...tags.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-rt="${esc(c)}" aria-pressed="${rtag === c}">${esc(n)}</button>`).join(''))}
   <ul class="list rl" id="rlist"></ul>`;
   rlist();
 }
@@ -831,7 +845,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.4</p>`;
+  <p class="sub gap">Framework Kitchen v2.4.1</p>`;
   alist();
 }
 function alist() {
@@ -917,7 +931,7 @@ function subsView() {
   cur = null;
   app.innerHTML = `<a class="back" href="#/pantry">‹ Pantry</a><h1>Substitutions</h1><p class="sub">What to use when you are missing something. This is general guidance: results vary, so taste as you go and check labels for allergens.</p>
   <input id="sbq" type="search" class="srch" dir="auto" placeholder="Search: butter, wine, زبدة…" autocomplete="off" value="${esc(sq)}" aria-label="Search substitutions">
-  <div class="cats">${[['', 'All'], ...Object.entries(STAG)].map(([c, n]) => `<button class="cat" data-st="${c}" aria-pressed="${stag === c}">${n}</button>`).join('')}</div>
+  ${chipRow('s', [['', 'All'], ...Object.entries(STAG)].map(([c, n]) => `<button class="cat" data-st="${c}" aria-pressed="${stag === c}">${n}</button>`).join(''))}
   <ul class="list" id="sbl"></ul>`;
   slist();
 }
