@@ -47,18 +47,18 @@ ingredients: [
 "nuts|Nuts|other|مكسرات,almonds,لوز,cashews,كاجو,walnuts,عين جمل,pistachio,فستق,hazelnut,بندق,pine nuts,صنوبر","seeds|Seeds|other|بذور,sesame,سمسم,sunflower seeds,بذور دوار الشمس,chia,شيا,flax,بذور الكتان"
 ],
 frameworks: [
-{ id: "grain-bowl", tags: "lunch,dinner,high-protein", name: "Grain bowl", blurb: "A base, a protein, something fresh, something pickled and a sauce.", slots: [
+{ id: "grain-bowl", img: "c-beef-yellow-rice-bowl", tags: "lunch,dinner,high-protein", name: "Grain bowl", blurb: "A base, a protein, something fresh, something pickled and a sauce.", slots: [
  ["Base","grain","rice,quinoa,couscous,freekeh,farro,rice|=Yellow rice,rice|=Mexican-style rice,potato|=Crispy potato cubes"], ["Protein","pro","chicken|grilled,chickpeas,egg|soft-boiled,tofu|seared,beef|=Seasoned ground beef,chicken|=Ground chicken,chicken|=Marinated chicken thighs,@c-chipotle-chicken-thighs"],
  ["Vegetable","veg","cucumber,carrot|roasted,cabbage|+slaw,tomato,spinach,lettuce|shredded,corn,avocado|sliced"], ["Pickled","veg","onion|pickled,carrot|pickled,chili|pickled,cabbage|pickled,@c-pickled-onions"],
  ["Sauce","sauce","tahini+lemon,yogurt+garlic,soy-sauce+ginger,peanut-butter,chili-oil,yogurt+mayonnaise|=Yogurt mayo sauce,sour-cream+mayonnaise|=Dill sour-cream sauce,mayonnaise+hot-sauce+lime|=Sriracha-lime mayo"], ["Finish","herb","fresh-herbs|=Cilantro,scallion,lime|=Squeeze of lime,chili-flakes"] ] },
-{ id: "stir-fry", tags: "quick,asian,dinner", name: "Stir-fry", blurb: "High heat, quick cooking, one pan, one sauce.", slots: [
+{ id: "stir-fry", img: "c-chicken-ginger-stir-fry", tags: "quick,asian,dinner", name: "Stir-fry", blurb: "High heat, quick cooking, one pan, one sauce.", slots: [
  ["Protein","pro","chicken|+thigh,beef|+strips,shrimp,tofu,egg"], ["Vegetables","veg","broccoli,bell-pepper,green-beans,mushroom,cabbage"],
  ["Aromatics","veg","garlic,ginger,scallion,chili,onion"], ["Sauce","sauce","soy-sauce+honey,oyster-sauce,black-pepper+soy-sauce|=Black pepper sauce,sweet-chili,peanut-butter"],
  ["Serve with","grain","rice,noodles,vermicelli"] ] },
 { id: "fried-rice", tags: "quick,asian,budget", name: "Fried rice", blurb: "The best use for yesterday's cold rice.", slots: [
  ["Rice","grain","rice|cold white,rice|cold brown,rice|cold jasmine"], ["Protein","pro","egg,chicken,shrimp,sausage,tofu"],
  ["Vegetables","veg","peas+carrot,corn,spinach,scallion,kimchi"], ["Seasoning","sauce","soy-sauce,sesame-oil,fish-sauce,white-pepper,chili-oil|=Chili crisp"] ] },
-{ id: "pasta", tags: "quick,budget,dinner,italian", name: "Pasta in a pan", blurb: "Cook the pasta, then finish it in a quick sauce with a splash of pasta water. No long simmering needed.", slots: [
+{ id: "pasta", img: "c-pasta-alla-checca", tags: "quick,budget,dinner,italian", name: "Pasta in a pan", blurb: "Cook the pasta, then finish it in a quick sauce with a splash of pasta water. No long simmering needed.", slots: [
  ["Pasta","grain","pasta|=Spaghetti,pasta|=Penne,pasta|=Fusilli,pasta|=Rigatoni,orzo,pasta|=Linguine,pasta|=Fettuccine"], ["Sauce base","sauce","tomato-sauce,garlic+olive-oil,cream,pesto,butter+lemon,tomato+fresh-herbs+olive-oil|=Raw tomato and herbs,parmesan+black-pepper+olive-oil|=Cheese and pepper"],
  ["Add-in","pro","chicken,mushroom,spinach,tuna,bell-pepper|roasted,halloumi|=Seared halloumi"], ["Finish","herb","parmesan,black-pepper,chili-flakes,fresh-herbs,lemon|=Lemon zest,cheese|=Fresh mozzarella,feta"] ] },
 { id: "sheet-pan", tags: "dinner,high-protein", name: "Sheet-pan dinner", blurb: "Everything roasts together on one tray.", slots: [
@@ -67,55 +67,55 @@ frameworks: [
 { id: "soup", tags: "budget,lunch", name: "Blender soup", blurb: "Soften vegetables in stock, blend until smooth, then season.", slots: [
  ["Main vegetable","veg","pumpkin,carrot,tomato,lentils,broccoli"], ["Flavor base","veg","onion+garlic,leek,curry-paste,cumin,ginger"],
  ["Liquid","sauce","stock|chicken,stock|vegetable,bouillon|=Water & a bouillon cube,coconut-milk"], ["Topping","other","bread|=Croutons,yogurt|+swirl,seeds|toasted,olive-oil,chili-oil"] ] },
-{ id: "tacos-wraps", tags: "quick,dinner", name: "Tacos and wraps", blurb: "Warm tortilla, hot filling, cold crunch, bright sauce.", slots: [
+{ id: "tacos-wraps", img: "c-pollo-asado-burrito", tags: "quick,dinner", name: "Tacos and wraps", blurb: "Warm tortilla, hot filling, cold crunch, bright sauce.", slots: [
  ["Wrapper","grain","tortilla|corn,tortilla|flour,pita,lettuce|+leaf,flatbread"], ["Filling","pro","chicken|spiced,beef|ground,falafel,black-beans,fish|fried,@c-chipotle-chicken-thighs"],
  ["Crunch","veg","cabbage|shredded,onion|pickled,cucumber,lettuce,radish,@c-pickled-onions"], ["Sauce","sauce","garlic+yogurt,lime+sour-cream,salsa,tahini,hot-sauce"] ] },
 { id: "big-salad", tags: "lunch,high-protein", name: "Big salad", blurb: "Enough substance to be dinner: greens, crunch, protein, dressing.", slots: [
  ["Greens","veg","lettuce|romaine,arugula,spinach,lettuce|=Mixed leaves,cabbage|shredded"], ["Protein","pro","egg|boiled,chicken|grilled,tuna,chickpeas,cheese|+cubes"],
  ["Crunch","other","bread|toasted,nuts,seeds,cucumber,onion|crispy"], ["Dressing","sauce","lemon+olive-oil,honey+mustard,yogurt+fresh-herbs,balsamic,tahini"] ] },
-{ id: "lo-mein", tags: "asian,dinner,high-protein,quick", name: "Lo mein", blurb: "Springy noodles tossed in a glossy savory sauce with a protein and vegetables. Ground meat works as well as sliced.", slots: [
+{ id: "lo-mein", img: "c-spicy-beef-lo-mein", tags: "asian,dinner,high-protein,quick", name: "Lo mein", blurb: "Springy noodles tossed in a glossy savory sauce with a protein and vegetables. Ground meat works as well as sliced.", slots: [
  ["Noodles","grain","noodles|=Fresh lo mein noodles,noodles|=Dried egg noodles,noodles|=Ramen noodles,vermicelli|=Soaked rice noodles"], ["Protein","pro","beef|+strips,shrimp,chicken|sliced,tofu|seared,beef|ground,chicken|=Ground chicken,turkey|=Ground turkey,lamb|ground"],
  ["Vegetables","veg","carrot,bell-pepper,cabbage,mushroom,bean-sprouts,green-beans"], ["Aromatics","veg","garlic,shallot,chili,ginger,onion"],
  ["Sauce","sauce","oyster-sauce+soy-sauce+dark-soy|=Oyster and soy mix,soy-sauce+dark-soy|=Light and dark soy,bouillon+oyster-sauce|=Bouillon and oyster,hot-sauce+soy-sauce|=Spicy soy,hoisin+rice-vinegar+soy-sauce+hot-sauce|=Hoisin garlic sauce,peanut-butter+soy-sauce+honey|=Peanut soy sauce,soy-sauce+honey+chili-oil|=Sweet soy chili"], ["Finish","veg","scallion,chili-oil|=Chili crisp,sesame-oil,white-pepper,seeds|toasted,fresh-herbs|=Cilantro"] ] },
-{ id: "burrito-bowl", tags: "mexican,dinner,high-protein", name: "Burrito or bowl", blurb: "Build it in a tortilla or a bowl: protein, beans, salsa and something creamy.", slots: [
+{ id: "burrito-bowl", img: "c-chipotle-bowl", tags: "mexican,dinner,high-protein", name: "Burrito or bowl", blurb: "Build it in a tortilla or a bowl: protein, beans, salsa and something creamy.", slots: [
  ["Base","grain","tortilla|=Large flour tortilla,rice|=Mexican-style rice,rice|=Plain rice,lettuce|=Lettuce bowl"], ["Protein","pro","chicken|=Marinated chicken,beef|=Seared steak,beef|ground,tofu|=Spiced tofu,@c-chipotle-chicken-thighs"],
  ["Beans","pro","black-beans,black-beans|=Pinto beans,black-beans|=Refried beans"], ["Salsa","sauce","corn+shallot+lime|=Corn salsa,salsa,tomato+onion+fresh-herbs|=Pico de gallo,hot-sauce"],
  ["Creamy","dairy","avocado+sour-cream|=Avocado crema,sour-cream+lime|=Lime crema,yogurt+garlic|=Garlic yogurt"], ["Crunch","veg","lettuce,cheese|=Grated cheese,cabbage|shredded,radish,tomato"] ] },
-{ id: "meat-wrap", tags: "quick,lunch,middle-eastern,high-protein", name: "Spiced meat wrap", blurb: "A flatbread, a well-seasoned meat, a cool sauce and something sharp and crunchy.", slots: [
+{ id: "meat-wrap", img: "c-harissa-wrap", tags: "quick,lunch,middle-eastern,high-protein", name: "Spiced meat wrap", blurb: "A flatbread, a well-seasoned meat, a cool sauce and something sharp and crunchy.", slots: [
  ["Wrapper","grain","flatbread|=Lavash,pita,tortilla|flour,flatbread|=Naan"], ["Meat","pro","beef|=Harissa ground beef,chicken|=Shawarma-spiced chicken,falafel"],
  ["Sauce","sauce","yogurt+fresh-herbs|=Yogurt and dill,yogurt+mayonnaise|=White sauce,muhammara,hummus,tahini"], ["Crunch","veg","cabbage|pickled,cucumber+tomato|=Cucumber-tomato salad,onion|pickled,potato|=Fries,lettuce,@c-pickled-onions"] ] },
-{ id: "velvet-stir-fry", tags: "asian,dinner,high-protein", name: "Velveted wok stir-fry", blurb: "Marinate the meat in starch for silky, tender results, then stir-fry fast over high heat.", slots: [
+{ id: "velvet-stir-fry", img: "c-black-pepper-beef", tags: "asian,dinner,high-protein", name: "Velveted wok stir-fry", blurb: "Marinate the meat in starch for silky, tender results, then stir-fry fast over high heat.", slots: [
  ["Protein","pro","beef|=Flank steak,chicken|+breast,shrimp"], ["Marinade","other","cornstarch+soy-sauce|=Cornstarch and soy,cornstarch+salt|=Starch and salt,cornstarch+soy-sauce+sesame-oil|=Starch with soy and sesame oil"],
  ["Aromatics","veg","garlic,ginger,scallion,shallot,chili"], ["Vegetables","veg","bell-pepper,onion,broccoli,mushroom,green-beans"],
  ["Sauce","sauce","black-pepper+soy-sauce|=Black pepper sauce,soy-sauce+dark-soy|=Light and dark soy,oyster-sauce,chili-oil|=Chili crisp"], ["Serve with","grain","rice,noodles"] ] },
-{ id: "tomato-curry", tags: "indian,dinner,high-protein", name: "Creamy tomato curry", blurb: "Spiced tomato-and-cashew gravy, finished with butter and cream.", slots: [
+{ id: "tomato-curry", img: "c-butter-chicken", tags: "indian,dinner,high-protein", name: "Creamy tomato curry", blurb: "Spiced tomato-and-cashew gravy, finished with butter and cream.", slots: [
  ["Protein","pro","chicken|=Marinated chicken thighs,chickpeas,egg|boiled,lentils"], ["Marinade","dairy","yogurt+garam-masala+garlic|=Yogurt and spice marinade,yogurt+lemon|=Yogurt and lemon"],
  ["Gravy base","veg","tomato+onion+garlic|=Tomato with onion and garlic,tomato+nuts+onion|=Tomato and cashew"], ["Richness","dairy","butter+cream|=Butter and cream,cream,coconut-milk,yogurt"],
  ["Spice","herb","garam-masala,cumin,paprika,chili-flakes,fenugreek"], ["Serve with","grain","rice|=Basmati rice,flatbread|=Naan,flatbread|=Roti"] ] },
-{ id: "crispy-sauced-meat", tags: "asian,dinner,high-protein", name: "Crispy sticky-sauce meat", blurb: "Coat thin slices of meat, fry until craggy and crisp, then toss in a sweet, sour and salty sauce.", slots: [
+{ id: "crispy-sauced-meat", img: "c-crispy-chili-beef", tags: "asian,dinner,high-protein", name: "Crispy sticky-sauce meat", blurb: "Coat thin slices of meat, fry until craggy and crisp, then toss in a sweet, sour and salty sauce.", slots: [
  ["Protein","pro","beef|+strips,chicken|+thigh,shrimp,tofu|fried,fish|fried"], ["Coating","other","cornstarch+egg|=Egg and cornstarch,cornstarch+soy-sauce|=Cornstarch and soy,cornstarch|=Plain cornstarch"],
  ["Aromatics","veg","garlic,ginger,chili,scallion,onion"], ["Sticky sauce","sauce","ketchup+rice-vinegar+honey+soy-sauce|=Sweet-sour chili sauce,sweet-chili+soy-sauce|=Sweet chili glaze,honey+soy-sauce+garlic|=Honey garlic,tomato-sauce+honey+rice-vinegar|=Sweet tomato and vinegar"],
  ["Finish","herb","fresh-herbs|=Cilantro,chili-flakes,scallion,seeds|toasted"], ["Serve with","grain","rice,noodles"] ] },
-{ id: "breakfast-sandwich", tags: "breakfast,quick", name: "Breakfast sandwich or burrito", blurb: "Eggs, something salty and something creamy or spicy, tucked into a toasted bun, bagel or warm tortilla.", slots: [
+{ id: "breakfast-sandwich", img: "c-bec-bagel", tags: "breakfast,quick", name: "Breakfast sandwich or burrito", blurb: "Eggs, something salty and something creamy or spicy, tucked into a toasted bun, bagel or warm tortilla.", slots: [
  ["Bread or wrapper","grain","bread|=English muffin,bread|=Bagel,bread|=Brioche bun,bread|=Toast,tortilla|=Large flour tortilla,flatbread|=Lavash"], ["Egg","pro","egg|=Scrambled eggs,egg|=Fried egg,egg|=Folded omelette,egg+cheese|=Cheesy scrambled eggs"],
  ["Meat","pro","beef-bacon|=Crispy beef bacon,sausage|=Sausage patty,tofu|seared,sausage|=Beef chorizo,beef|=Seasoned ground beef"], ["Cheese or spread","dairy","cheese|=Melted cheese,cream-cheese|=Cream cheese,avocado|mashed,butter"],
  ["Add-ons","veg","tomato|+slice,lettuce,spinach|wilted,onion|pickled,potato|=Tater tots,potato|=Hash browns"], ["Sauce","sauce","hot-sauce,mayonnaise,mustard,salsa,ketchup,sour-cream+salsa|=Sour cream and salsa"] ] },
-{ id: "loaded-sandwich", tags: "dinner,lunch,high-protein", name: "Loaded sandwich", blurb: "A soft roll or bun stacked with a hot or grilled filling, melted cheese, crunch and a sauce. Wrap hot ones in foil to steam.", slots: [
+{ id: "loaded-sandwich", img: "c-grilled-chicken-deluxe", tags: "dinner,lunch,high-protein", name: "Loaded sandwich", blurb: "A soft roll or bun stacked with a hot or grilled filling, melted cheese, crunch and a sauce. Wrap hot ones in foil to steam.", slots: [
  ["Bun or roll","grain","bread|=Brioche bun,bread|=Sesame bun,bread|=Toasted sandwich bread,bread|=Hoagie roll,bread|=Bolillo or sturdy roll,pita"], ["Protein","pro","chicken|=Lemon-herb chicken breast,chicken|=Seasoned chicken thigh,beef|=Beef patty,tofu|seared,beef|=Chopped ground beef,beef+lamb|=Beef and lamb meatballs,sausage|=Italian-style sausage patty,sausage+potato|=Beef chorizo and potato,@c-chipotle-chicken-thighs"],
  ["Extras","pro","beef-bacon|=Crispy beef bacon,egg|fried,avocado|sliced"], ["Cheese","dairy","cheese|=Colby jack,cheese|=Cheddar,cheese|=Mozzarella,cheese|=American cheese,cheese|=Provolone,feta|=Cotija"],
  ["Toppings","veg","lettuce,tomato|+slices,onion|pickled,cucumber,chili|=Pickled jalapeños or pepperoncini,cabbage|shredded,@c-pickled-onions"], ["Sauce","sauce","mayonnaise+honey+mustard+bbq-sauce|=Honey mustard BBQ sauce,mayonnaise+hot-sauce|=Spicy mayo,yogurt+garlic|=Garlic yogurt,mayonnaise+garlic|=Garlic mayo,tomato-sauce|=Marinara,mayonnaise+sour-cream+lime|=Lime crema,salsa|=Salsa verde,chili|=Guajillo chile sauce"] ] },
-{ id: "soft-eggs", tags: "breakfast,quick,vegetarian", name: "Soft eggs", blurb: "Eggs cooked gently in butter until creamy: soft scrambled, large-curd, or a French omelette.", slots: [
+{ id: "soft-eggs", img: "c-french-omelette", tags: "breakfast,quick,vegetarian", name: "Soft eggs", blurb: "Eggs cooked gently in butter until creamy: soft scrambled, large-curd, or a French omelette.", slots: [
  ["Style","pro","egg|=Soft scrambled eggs,egg|=Large-curd scramble,egg|=French omelette"], ["Fat","dairy","butter,olive-oil,cream|=Splash of cream"],
  ["Add-in","veg","cheese|=Grated cheese,mushroom|sautéed,spinach|wilted,tomato|=Diced tomato,feta|=Crumbled feta"], ["Finish","herb","fresh-herbs|=Chives,black-pepper,chili-flakes,zaatar"],
  ["Serve with","grain","bread|=Toast,pita,flatbread,potato|=Hash browns"] ] },
-{ id: "risotto", tags: "italian,dinner", name: "Risotto", blurb: "Toast the rice, simmer it in stock until nearly done, then finish with butter and cheese until creamy.", slots: [
+{ id: "risotto", img: "c-risotto-milanese", tags: "italian,dinner", name: "Risotto", blurb: "Toast the rice, simmer it in stock until nearly done, then finish with butter and cheese until creamy.", slots: [
  ["Aromatics","veg","shallot,onion,garlic,leek"], ["Rice","grain","rice|=Arborio rice,rice|=Carnaroli rice"],
  ["Liquid","sauce","stock|chicken,stock|vegetable,bouillon|=Water & a bouillon cube"], ["Flavor","herb","saffron,mushroom|browned,pumpkin|roasted,spinach|wilted,lemon|=Lemon zest"],
  ["Finish","dairy","parmesan+butter|=Parmesan and butter,butter,cheese|=Any melting cheese,cream|=Splash of cream"] ] },
-{ id: "quick-pickles", tags: "quick,budget,vegetarian", name: "Quick pickles", blurb: "Slice a vegetable, pour a hot salted vinegar brine over it, and chill. Ready in a couple of hours and good on everything.", slots: [
+{ id: "quick-pickles", img: "c-pickled-onions", tags: "quick,budget,vegetarian", name: "Quick pickles", blurb: "Slice a vegetable, pour a hot salted vinegar brine over it, and chill. Ready in a couple of hours and good on everything.", slots: [
  ["Vegetable","veg","onion|=Red onion,carrot|julienned,cucumber|sliced,cabbage|shredded,radish|sliced,chili|sliced"], ["Acid","sauce","white-vinegar|=White vinegar,rice-vinegar|=Rice vinegar,lime|=Lime juice for a few days"],
  ["Sweetener","other","sugar|=A little sugar,honey|=A little honey"], ["Flavor","herb","chili-flakes,garlic|=Garlic cloves,black-pepper|=Peppercorns,fresh-herbs|=Dill,cumin"] ] },
-{ id: "dressed-steak", tags: "quick,high-protein,dinner", name: "Dressed steak", blurb: "Sear a thin steak hard, slice it against the grain, and toss it in a punchy citrus and garlic dressing.", slots: [
+{ id: "dressed-steak", img: "c-steak-lettuce-wraps", tags: "quick,high-protein,dinner", name: "Dressed steak", blurb: "Sear a thin steak hard, slice it against the grain, and toss it in a punchy citrus and garlic dressing.", slots: [
  ["Steak","pro","beef|=Flank steak,beef|=Skirt steak,beef|=Flatiron steak,chicken|=Chicken thighs"], ["Dressing","sauce","olive-oil+soy-sauce+lime+garlic|=Citrus soy vinaigrette,sesame-oil+soy-sauce+lime+garlic|=Sesame lime vinaigrette,olive-oil+lemon+garlic+fresh-herbs|=Lemon garlic and herbs,tahini+lemon+garlic|=Lemon tahini"],
  ["Serve with","grain","lettuce|=Bib lettuce cups,rice,quinoa,tortilla,pita"], ["Finish","other","seeds|toasted,fresh-herbs|=Cilantro,chili-flakes,scallion"] ] }
 ],
@@ -133,8 +133,8 @@ substitutions: [
 "mozzarella|Provolone; Mild cheddar; Halloumi, which melts less|Pizza, bakes and sandwiches.|cook,dairy",
 "parmesan|Pecorino; Any aged hard cheese; Grated roumy cheese (جبنة رومي)|Roumy is saltier, so taste before adding more salt.|cook,dairy",
 "feta|White cheese (جبنة بيضاء) rinsed to remove the brine; Halloumi, crumbled|For salads and baking.|cook,dairy",
-"egg|1/4 cup plain yogurt per egg; 1/4 cup mashed banana per egg; 1 tbsp ground flax plus 3 tbsp water, rested 5 minutes|For cakes and muffins.|bake,egg-free",
-"egg|Breadcrumbs soaked in milk; Mashed potato|For binding patties and meatballs.|cook,egg-free",
+"egg|1/4 cup plain yogurt per egg; 1/4 cup mashed banana per egg; 1 tbsp ground flax plus 3 tbsp water, rested 5 minutes|For cakes and muffins.|bake,egg-free,protein",
+"egg|Breadcrumbs soaked in milk; Mashed potato|For binding patties and meatballs.|cook,egg-free,protein",
 "olive oil|Any neutral vegetable oil, same amount; Melted butter or ghee|The flavor will be milder.|cook,fats",
 "vegetable oil|Olive oil, same amount; Melted butter or ghee, same amount|For baking and frying.|bake,cook,fats",
 "ghee|Butter, same amount|It browns faster, so watch the heat.|cook,fats,dairy",
@@ -179,33 +179,33 @@ substitutions: [
 "shallot|Red onion, about 3/4 of the amount|Milder and sweeter.|cook,vegetables",
 "scallion|Chives; Thinly sliced leek or rinsed red onion|For garnish.|cook,vegetables",
 "ginger|1/4 tsp ground ginger per 1 tbsp fresh|For marinades and baking.|cook,bake,vegetables,spices",
-"chicken breast|Chicken thighs, a little longer to cook; Turkey breast|Thighs stay juicier.|cook",
-"ground beef|Ground lamb, turkey or chicken; add a little oil if lean|For burgers and sauces.|cook",
-"shrimp|Firm white fish chunks; Chicken strips|For stir-fries and pasta.|cook",
-"tuna|Canned salmon or sardines; Mashed chickpeas|For salads and sandwiches.|cook",
-"salmon|Trout or another oily fish|For baking and grilling.|cook",
-"tofu|Chickpeas; Hard-boiled eggs|For bowls and stir-fries.|cook",
+"chicken breast|Chicken thighs, a little longer to cook; Turkey breast|Thighs stay juicier.|cook,protein",
+"ground beef|Ground lamb, turkey or chicken; add a little oil if lean|For burgers and sauces.|cook,protein",
+"shrimp|Firm white fish chunks; Chicken strips|For stir-fries and pasta.|cook,protein",
+"tuna|Canned salmon or sardines; Mashed chickpeas|For salads and sandwiches.|cook,protein",
+"salmon|Trout or another oily fish|For baking and grilling.|cook,protein",
+"tofu|Chickpeas; Hard-boiled eggs|For bowls and stir-fries.|cook,protein",
 "rice|Jasmine or long-grain rice; for brown rice add more water and time|For sides and bowls.|cook,grains",
 "quinoa|Rice, couscous or freekeh|For bowls.|cook,grains",
 "couscous|Bulgur, soaked longer; Quinoa|For salads and sides.|cook,grains",
 "potato|Sweet potato or pumpkin|Slightly sweeter.|cook,vegetables",
 "tortilla|Pita, lavash or any large flatbread|For wraps.|cook,grains",
 "pita|Tortilla, warmed first; Lavash or naan|Works for wraps. A tortilla will not open into a pocket.|cook,grains",
-"chicken thighs|Chicken breast, a little less cooking time; Turkey thighs|Breast is leaner and dries out faster, so check it early.|cook",
+"chicken thighs|Chicken breast, a little less cooking time; Turkey thighs|Breast is leaner and dries out faster, so check it early.|cook,protein",
 "spinach|Chard (سلق), arugula (جرجير) or kale|For soups, pies and sautés.|cook,vegetables",
 "zucchini|Yellow squash or eggplant|For roasting and stews.|cook,vegetables",
 "coconut milk|Heavy cream thinned with milk; Cashews blended with water|For curries and soups.|cook,sauces",
-"bacon|Beef bacon; Turkey bacon; Smoked beef strips|For breakfast, sandwiches and pasta.|cook",
-"ham|Turkey ham; Beef pastrami; Smoked chicken|For sandwiches and baking.|cook",
-"pancetta/guanciale|Beef bacon or smoked beef, plus a spoonful of olive oil|For pasta and sauces.|cook",
-"prosciutto|Beef bresaola; Very thin smoked turkey|For salads and wraps.|cook",
-"pork sausage/italian sausage|Beef, lamb or chicken sausage; Sujuk (سجق)|Add fennel or paprika for the Italian-style flavor.|cook",
-"chorizo|Beef chorizo; Sujuk (سجق) with a pinch of smoked paprika|For breakfast burritos and stews.|cook",
-"pepperoni/salami|Beef pepperoni or salami|For pizza and sandwiches.|cook",
-"hot dogs|Beef or chicken franks|For sandwiches.|cook",
-"ground pork|Ground beef, lamb, turkey or chicken|Add a little oil if the meat is lean.|cook",
-"pork chops/pork loin|Lamb chops or leg; Chicken thighs; Beef|Cooking times differ, so check for doneness.|cook",
-"pork belly/pork ribs|Beef short ribs; Lamb ribs|Slow cooking keeps them tender.|cook",
+"bacon|Beef bacon; Turkey bacon; Smoked beef strips|For breakfast, sandwiches and pasta.|cook,protein",
+"ham|Turkey ham; Beef pastrami; Smoked chicken|For sandwiches and baking.|cook,protein",
+"pancetta/guanciale|Beef bacon or smoked beef, plus a spoonful of olive oil|For pasta and sauces.|cook,protein",
+"prosciutto|Beef bresaola; Very thin smoked turkey|For salads and wraps.|cook,protein",
+"pork sausage/italian sausage|Beef, lamb or chicken sausage; Sujuk (سجق)|Add fennel or paprika for the Italian-style flavor.|cook,protein",
+"chorizo|Beef chorizo; Sujuk (سجق) with a pinch of smoked paprika|For breakfast burritos and stews.|cook,protein",
+"pepperoni/salami|Beef pepperoni or salami|For pizza and sandwiches.|cook,protein",
+"hot dogs|Beef or chicken franks|For sandwiches.|cook,protein",
+"ground pork|Ground beef, lamb, turkey or chicken|Add a little oil if the meat is lean.|cook,protein",
+"pork chops/pork loin|Lamb chops or leg; Chicken thighs; Beef|Cooking times differ, so check for doneness.|cook,protein",
+"pork belly/pork ribs|Beef short ribs; Lamb ribs|Slow cooking keeps them tender.|cook,protein",
 "lard|Ghee or butter; Vegetable shortening; Oil for tortillas|For pastry and refried beans.|cook,bake,fats",
 "white wine|Chicken or vegetable stock plus 1 tbsp lemon juice for each 1/2 cup; White grape juice plus a splash of apple cider vinegar|For sauces, risotto and deglazing.|cook,alcohol",
 "red wine|Beef stock plus a splash of apple cider vinegar; Unsweetened pomegranate or grape juice plus a squeeze of lemon|For stews and sauces.|cook,alcohol",
@@ -214,6 +214,8 @@ substitutions: [
 "mirin|1 tbsp rice vinegar plus 1/2 tsp sugar for each 1 tbsp of mirin|For glazes and sauces.|cook,alcohol",
 "sherry/brandy/rum|Apple or grape juice with a squeeze of lemon; For desserts, pineapple juice with a little vanilla flavoring|For sauces and desserts.|cook,bake,alcohol",
 ],
+// Recipe pictures: "recipe-id:WxH". Files: img/<id>.jpg (full size) and img/t/<id>.jpg (thumbnail). A framework can reuse a recipe picture with img: "recipe-id".
+images: ["c-chipotle-bowl:900x600", "c-harissa-wrap:900x600", "c-black-pepper-beef:900x900", "c-butter-chicken:900x506", "c-shawarma-wrap:900x742", "c-pollo-asado-burrito:900x900", "c-chicken-ginger-stir-fry:900x600", "c-spicy-beef-lo-mein:900x900", "c-shrimp-lo-mein:900x900", "c-crispy-chili-beef:900x599", "c-risotto-milanese:900x599", "c-cacio-e-pepe:900x600", "c-pasta-alla-checca:900x900", "c-gochujang-chicken-bowl:900x900", "c-banh-mi-bowl:900x900", "c-chicken-potato-bowl:900x900", "c-chicken-fajita-bowl:900x900", "c-beef-yellow-rice-bowl:900x900", "c-southwest-chicken-bowl:900x900", "c-french-omelette:900x900", "c-spicy-egg-sandwich:900x900", "c-sausage-gravy-biscuits:900x824", "c-bec-bagel:900x900", "c-cream-cheese-bacon-tomato:900x704", "c-hash-browns:900x506", "c-chorizo-breakfast-burrito:900x900", "c-scrambled-eggs:900x506", "c-grilled-chicken-deluxe:900x506", "c-steak-lettuce-wraps:900x599", "c-pickled-onions:900x900", "c-jalapeno-chopped-cheese:900x900", "c-pambazo:900x506", "c-spicy-garlic-noodles:900x506", "c-meatball-sub:900x900", "c-smashed-sausage-hoagie:900x600", "c-chipotle-chicken-thighs:900x900", "c-mushroom-risotto:900x600", "c-mcdonalds-fries:900x900", "c-kofta-beef-bowl:900x890"],
 recipes: [
 { id: "s-lentil-soup", title: "Red lentil soup", servings: 4, tags: ["budget","egyptian","vegetarian"],
   ingredients: `1 cup red lentils
@@ -1221,6 +1223,43 @@ Let the fries cool for 30 minutes, or freeze them before the second fry. They ke
 Return the oil to 204 C (400 F) over high heat. Lower half of the fries into the oil and fry for 3 to 4 minutes until crisp, lightly golden and floating. Drain into a paper towel-lined metal bowl and salt right away.
 Keep the first batch hot and crisp on a wire rack set on a baking sheet in a 93 C (200 F) oven while you fry the second.`,
   notes: `About 45 minutes. Serves 4 to 6. Boiling first washes away surface sugars that would brown instead of crisp, and frying twice bursts and gelatinizes the starch, which sets into a thicker crust on the second fry. Use plain vegetable oil rather than beef tallow. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
+{ id: "c-kofta-beef-bowl", title: "High protein kofta beef bowl", servings: 4, tags: ["middle-eastern","high-protein","dinner","meal-prep"],
+  ingredients: `# Kofta beef
+450 g 93/7 ground beef (1 lb)
+75 g onion (about 1/8)
+A handful of parsley
+5 g cumin
+2 g ground coriander
+A sprinkle of ground allspice (about 2 berries)
+4 g salt (1%)
+# Yellow rice
+250 g basmati rice
+350 g water
+5 g chicken bouillon powder
+A pinch of aleppo pepper
+A pinch of turmeric
+2 whole cloves
+# Dill yogurt sauce
+150 g Greek yogurt
+50 g mayonnaise
+5 g dried dill
+5 g granulated garlic
+3 g black pepper
+A splash of pickle juice, to thin
+# Toppings
+Lettuce, shredded
+Tomatoes, chopped
+Feta, crumbled
+Pickled onions`,
+  steps: `# Rice
+Combine the rice, water, bouillon powder, turmeric, whole cloves and Aleppo pepper in a rice cooker or saucepan. Steam in the rice cooker, or simmer covered on the stove, until the rice is cooked through and the water is absorbed. Fluff with a fork.
+# Beef
+Meanwhile, heat a large skillet over medium-high heat until hot. Add the ground beef, salt, onion, parsley and spices and break it into small crumbles as it sears, until well browned and cooked through. Remove from the heat and set aside.
+# Sauce
+Stir the Greek yogurt, mayonnaise, a splash of pickle juice, dried dill, garlic and black pepper until smooth. Thin with a little extra water or pickle juice if needed, then taste and adjust the seasoning.
+# Assemble
+Shred the lettuce, dice the tomatoes, crumble the feta and have the pickled onions ready. Divide the rice among bowls or meal prep containers and top with the kofta beef, lettuce, tomatoes, pickled onions and feta. Finish with a generous spoonful of the dill yogurt sauce.`,
+  notes: `About 30 minutes. Serves 4. Kofta flavors in bowl form: traditional kofta is formed on skewers or into meatballs and grilled, but cooking the meat as crumbles is faster and easier for weeknight dinners and meal prep. Use what you have. Bouillon is the main seasoning for the rice and turmeric gives it color, and the clove and Aleppo pepper can be omitted or substituted. Other herbs, alliums or warming spices work in the meat. Adjust the sauce richness with the mayo, and thin it with lemon, vinegar or water if you have no pickle juice. Adapted from a Cook Well recipe by Ethan Chlebowski.` },
 { id: "c-quick-mayo", title: "Small-batch mayo", servings: 4, tags: ["budget","quick"],
   ingredients: `1 egg yolk, at room temperature
 1/2 tsp mustard

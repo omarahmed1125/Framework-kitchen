@@ -45,7 +45,7 @@ button{font:inherit;cursor:pointer}
 .rl img,.ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--sf);flex:none}
 .rl p{color:var(--mu);font-size:14px}
 .empty{color:var(--mu);padding:18px 0}
-.hero{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:0 0 16px}
+.hero{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:12px;margin:0 0 16px}
 .scale{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 22px;color:var(--mu)}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:999px;background:var(--sf)}
 .stepper button{width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--tx);font-size:20px}
@@ -173,6 +173,9 @@ nav a[aria-current] span{filter:none;opacity:1}
 .addr{flex:1 1 100%}
 .addr .srch{margin:0 0 6px}
 .addr .ghost{margin:8px 0 0}
+.hero.fw{max-height:280px}
+.fwl a{display:flex;gap:14px;align-items:center;padding:14px 16px}
+.fwl img,.fwl .ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--sf);flex:none}
 </style>
 </head>
 <body>
@@ -203,13 +206,17 @@ const idsOf = (s, l) => s.map[l] || [byName(l)];
 const mineFor = (f, i) => { const s = f.slots[i], ids = new Set([...((extras[f.id] || {})[i] || []), ...Object.values(ING).filter(x => x.custom && x.c === s.c).map(x => x.id)]); return [...ids].map(id => ING[id] && ING[id].n).filter(n => n && !s.options.includes(n)); };
 const mine = i => mineFor(cur, i);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Built-in pictures: K.images lists "recipe-id:WxH"; files are img/<id>.jpg (full size) and img/t/<id>.jpg (thumbnail). A picture the user added to a recipe wins.
+const IMG = {}; (K.images || []).forEach(s => { const [id, wh = ''] = s.split(':'), [w, h] = wh.split('x'); IMG[id] = { w: +w || 0, h: +h || 0 }; });
+const heroHtml = (r, cls) => { const src = r.photo || (IMG[r.id] ? 'img/' + r.id + '.jpg' : ''); if (!src) return ''; const d = !r.photo && IMG[r.id]; return `<img class="hero${cls ? ' ' + cls : ''}" src="${src}" alt=""${d && d.w ? ` width="${d.w}" height="${d.h}"` : ''} onerror="this.remove()">`; };
+const thumbHtml = r => { const s = r.photo || (IMG[r.id] ? 'img/t/' + r.id + '.jpg' : ''); return s ? `<img src="${s}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=ph></span>'">` : '<span class="ph"></span>'; };
 
 async function detail(f) {
   cur = f; pick = {}; rpick = {}; adding = null; addingR = null;
   try { rlib = Object.fromEntries((await all()).map(x => [x.id, x])); } catch (e) { rlib = {}; }
   if (cur !== f) return;
   if (preload) { f.slots.forEach((s, i) => { const o = s.options.concat(mine(i)).filter(x => owned(idsOf(s, x))); if (o.length) pick[i] = o; const r = recIds(f, i, rlib).filter(id => recFull(rlib[id], rlib)); if (r.length) rpick[i] = r; }); preload = false; } document.title = f.name + ' · Framework Kitchen';
-  app.innerHTML = `<a class="back" href="#/">‹ All frameworks</a>
+  app.innerHTML = `<a class="back" href="#/">‹ All frameworks</a>${heroHtml({ id: f.img }, 'fw')}
   <h1>${esc(f.name)}</h1><p class="sub">${esc(f.blurb)}</p>
   <section class="meal" aria-live="polite"><h2>Your meal</h2><p id="meal" dir="auto"></p><div id="mrec" class="mrec"></div><button id="shuf">Shuffle</button><button id="save2r" class="ghost">Save as recipe</button></section>
   <div id="slots"></div>`;
@@ -303,7 +310,7 @@ async function recipe(id) {
 
 function showRecipe() {
   const r = rv, k = sv / r.servings, src0 = r.ingredients + '\n' + r.steps + '\n' + (r.notes || ''), canConv = convText(src0, unitPref === 'written' ? 'metric' : unitPref) !== src0;
-  app.innerHTML = `<a class="back" href="#/recipes">‹ Recipes</a>${r.photo ? `<img class="hero" src="${r.photo}" alt="">` : ''}
+  app.innerHTML = `<a class="back" href="#/recipes">‹ Recipes</a>${heroHtml(r)}
   <div class="ttl"><h1 dir="auto">${esc(r.title)}</h1><button class="star big" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></div>${(r.tags || []).length ? `<div class="pills">${r.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
   ${videoBlock(r)}<div class="scale"><span>Servings</span><div class="stepper"><button data-sv="-1" aria-label="Fewer servings">−</button><b>${fmt(sv)}</b><button data-sv="1" aria-label="More servings">+</button></div><button class="ghost" data-cu="1">Custom amount</button></div>
   ${customOpen ? `<form id="cf"><input name="cs" type="number" step="any" min="0.01" max="999" inputmode="decimal" required value="${fmt(sv)}" aria-label="Custom servings"><button class="btn">Set</button><p class="warn">Custom amounts can give impossible measurements, such as 0.6 of a whole egg.</p></form>` : ''}
@@ -513,13 +520,13 @@ function home() {
   app.innerHTML = `<h1>Framework Kitchen</h1><p class="sub">Learn the formula, then cook with what you have.</p>${todayCard()}
   <input id="fq" type="search" class="srch" dir="auto" placeholder="Search frameworks or ingredients" value="${esc(fq)}" aria-label="Search frameworks">
   <div class="cats">${[['', 'All'], ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${ftag === c}">${esc(n)}</button>`).join('')}</div>
-  <ul class="list" id="fl"></ul>`;
+  <ul class="list fwl" id="fl"></ul>`;
   flist();
 }
 function flist() {
   const T = norm(fq).split(' ').filter(Boolean);
   const fs = D.filter(f => (!ftag || (f.tags || '').split(',').includes(ftag)) && (!T.length || T.every(t => norm([f.name, f.blurb, f.tags || '', ...f.slots.map(s => s.name), ...f.slots.flatMap(s => s.options)].join(' ')).includes(t))));
-  document.getElementById('fl').innerHTML = fs.map(f => `<li><a href="#/${f.id}"><h2>${esc(f.name)}</h2><div class="pills">${f.slots.map(s => `<span>${esc(s.name)}</span>`).join('')}</div><p>${esc(f.blurb)}</p></a></li>`).join('') || '<li class="empty">No frameworks match.</li>';
+  document.getElementById('fl').innerHTML = fs.map(f => `<li><a href="#/${f.id}">${thumbHtml({ id: f.img })}<div><h2>${esc(f.name)}</h2><div class="pills">${f.slots.map(s => `<span>${esc(s.name)}</span>`).join('')}</div><p>${esc(f.blurb)}</p></div></a></li>`).join('') || '<li class="empty">No frameworks match.</li>';
 }
 
 async function recipes() {
@@ -534,7 +541,7 @@ async function recipes() {
 function rlist() {
   const T = norm(rq).split(' ').filter(Boolean);
   const rs = prsAll.filter(r => (!rtag || (rtag === '*fav' ? r.fav : (r.tags || []).includes(rtag))) && (!T.length || T.every(t => norm([r.title, ...(r.tags || []), r.ingredients].join(' ')).includes(t))));
-  document.getElementById('rlist').innerHTML = rs.map(r => `<li><a href="#/r/${r.id}">${r.photo ? `<img src="${r.photo}" alt="">` : '<span class="ph"></span>'}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}${(r.tags || []).length ? ' · ' + r.tags.map(esc).join(', ') : ''}</p></div></a><button class="star" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></li>`).join('') || `<li class="empty">${prsAll.length ? 'No recipes match.' : 'No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.'}</li>`;
+  document.getElementById('rlist').innerHTML = rs.map(r => `<li><a href="#/r/${r.id}">${thumbHtml(r)}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}${(r.tags || []).length ? ' · ' + r.tags.map(esc).join(', ') : ''}</p></div></a><button class="star" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></li>`).join('') || `<li class="empty">${prsAll.length ? 'No recipes match.' : 'No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.'}</li>`;
 }
 async function toggleFav(id) {
   const r = await one(id); if (!r) return; r.fav = !r.fav; await put(r);
@@ -824,7 +831,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.3.2</p>`;
+  <p class="sub gap">Framework Kitchen v2.4</p>`;
   alist();
 }
 function alist() {
@@ -894,7 +901,7 @@ app.addEventListener('click', e => {
 // ---- v2.2c: substitution catalogue ----
 let sq = '', stag = '', AIDX = null, AIDXN = 0;
 const getIdx = () => { const n = Object.keys(ING).length; if (!AIDX || AIDXN !== n) { AIDX = aliasIndex(); AIDXN = n; } return AIDX; };
-const STAG = { alcohol: 'Alcohol', dairy: 'Dairy', sauces: 'Sauces', acids: 'Acids', spices: 'Spices', grains: 'Grains', vegetables: 'Vegetables', fats: 'Fats', sweeteners: 'Sweeteners', 'dairy-free': 'Dairy-free', 'egg-free': 'Egg-free', bake: 'Baking', cook: 'Cooking' };
+const STAG = { alcohol: 'Alcohol', dairy: 'Dairy', sauces: 'Sauces', acids: 'Acids', spices: 'Spices', grains: 'Grains', vegetables: 'Vegetables', fats: 'Fats', sweeteners: 'Sweeteners', protein: 'Protein', 'dairy-free': 'Dairy-free', 'egg-free': 'Egg-free', bake: 'Baking', cook: 'Cooking' };
 const SUBS = (K.substitutions || []).map(l => { const [f, u, n, t] = l.split('|'); return { fs: f.split('/').map(x => x.trim()), u: u.split(';').map(x => x.trim()), n: n || '', t: (t || '').split(',').filter(Boolean) }; });
 const isCanon = (f, id) => [ING[id].n, ING[id].n + 's', ING[id].n + 'es'].some(x => norm(x) === norm(f));
 function subIds() { if (!SUBS.ids) { SUBS.ids = true; SUBS.forEach(e => { const m = e.fs.map(f => [f, matchIng(f, getIdx())]).filter(x => x[1]); e.ids = m.map(x => x[1]); e.canon = m.filter(x => isCanon(x[0], x[1])).map(x => x[1]); }); } }
