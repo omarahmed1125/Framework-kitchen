@@ -42,10 +42,10 @@ button{font:inherit;cursor:pointer}
 .btn{background:var(--ac);color:var(--ink);border:0;margin:4px 0 20px}
 .ghost{background:transparent;color:var(--tx);border:1px solid var(--ln);margin-left:8px}
 .rl a{display:flex;gap:14px;align-items:center}
-.rl img,.ph{width:88px;height:66px;border-radius:8px;object-fit:cover;background:var(--sf);flex:none}
+.rl img,.ph{width:76px;height:auto;aspect-ratio:1;border-radius:8px;object-fit:cover;background:var(--sf);flex:none}
 .rl p{color:var(--mu);font-size:14px}
 .empty{color:var(--mu);padding:18px 0}
-.hero{display:block;width:100%;height:auto;max-height:min(70vh,520px);object-fit:contain;background:var(--sf);border-radius:12px;margin:0 0 16px}
+.hero{display:block;width:100%;height:auto;object-fit:cover;background:var(--sf);border-radius:12px;margin:0 0 16px}
 .scale{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 22px;color:var(--mu)}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:999px;background:var(--sf)}
 .stepper button{width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--tx);font-size:20px}
@@ -173,9 +173,8 @@ nav a[aria-current] span{filter:none;opacity:1}
 .addr{flex:1 1 100%}
 .addr .srch{margin:0 0 6px}
 .addr .ghost{margin:8px 0 0}
-.hero.fw{max-height:min(48vh,340px)}
 .fwl a{display:flex;gap:14px;align-items:center;padding:14px 16px}
-.fwl img,.fwl .ph{width:96px;height:72px;border-radius:10px;object-fit:cover;background:var(--sf);flex:none}
+.fwl img,.fwl .ph{width:88px;height:auto;aspect-ratio:1;border-radius:10px;object-fit:cover;background:var(--sf);flex:none}
 .catwrap{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
 .catwrap .cats{flex:1;margin-bottom:0}
 .ctgl{flex:none;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mu)}
@@ -183,12 +182,13 @@ nav a[aria-current] span{filter:none;opacity:1}
 .catwrap.off .ctgl svg{transform:rotate(180deg)}
 .catwrap.off .cat[aria-pressed=false]{display:none}
 @media (prefers-reduced-motion:reduce){.ctgl svg{transition:none}}
-.upd .sub{margin:6px 0 0}.upd .btn{margin:0}
+.upd .sub{margin:6px 0 0}.upd a.btn{display:inline-block;padding:10px 22px;margin:0}
 .cmp h3{font:600 12px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:12px 0 4px}
 .cl{list-style:none;margin:0;padding:0}
 .cl li{padding:4px 8px;border-left:3px solid transparent}
 .df{background:rgba(227,176,75,.16)}
 .cl li.df{border-left-color:var(--ac)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}.acts .btn,.acts .ghost{margin:0}
 .add{flex-wrap:wrap}.ires{flex:1 1 100%}
 .rs{border-bottom:0;padding:8px 0}
 </style>
@@ -223,11 +223,13 @@ const mine = i => mineFor(cur, i);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Built-in pictures: K.images lists "recipe-id:WxH"; files are img/<id>.jpg (full size) and img/t/<id>.jpg (thumbnail). A picture the user added to a recipe wins.
 const IMG = {}; (K.images || []).forEach(s => { const [id, wh = ''] = s.split(':'), [w, h] = wh.split('x'); IMG[id] = { w: +w || 0, h: +h || 0 }; });
-const heroHtml = (r, cls) => { const src = r.photo || (IMG[r.id] ? 'img/' + r.id + '.jpg' : ''); if (!src) return ''; const d = !r.photo && IMG[r.id]; return `<img class="hero${cls ? ' ' + cls : ''}" src="${src}" alt=""${d && d.w ? ` width="${d.w}" height="${d.h}"` : ''} onerror="this.remove()">`; };
+// Pictures keep their own shape. Only very tall or very wide ones are trimmed a little (banner: from 0.85 to 2 wide per high; thumbnail: 0.85 to 1.35).
+const arOf = (id, lo, hi) => { const d = IMG[id]; return d && d.w && d.h ? Math.min(hi, Math.max(lo, d.w / d.h)).toFixed(3) : ''; };
+const heroHtml = (r, cls) => { const src = r.photo || (IMG[r.id] ? 'img/' + r.id + '.jpg' : ''); if (!src) return ''; const d = !r.photo && IMG[r.id], ar = d ? arOf(r.id, .85, 2) : ''; return `<img class="hero${cls ? ' ' + cls : ''}" src="${src}" alt=""${d && d.w ? ` width="${d.w}" height="${d.h}"` : ''}${ar ? ` style="aspect-ratio:${ar}"` : ' onload="this.style.aspectRatio=Math.min(2,Math.max(.85,this.naturalWidth/this.naturalHeight))"'} onerror="this.remove()">`; };
 // Filter chip rows can be collapsed with an arrow; the choice is remembered per page. A collapsed row still shows the active filter.
 const chipOff = ls('fk-chipsoff', {});
 const chipRow = (k, chips) => `<div class="catwrap${chipOff[k] ? ' off' : ''}"><div class="cats">${chips}</div><button type="button" class="ctgl" data-ctgl="${k}" aria-expanded="${!chipOff[k]}" aria-label="Show or hide the tag chips"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>`;
-const thumbHtml = r => { const s = r.photo || (IMG[r.id] ? 'img/t/' + r.id + '.jpg' : ''); return s ? `<img src="${s}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=ph></span>'">` : '<span class="ph"></span>'; };
+const thumbHtml = r => { const s = r.photo || (IMG[r.id] ? 'img/t/' + r.id + '.jpg' : ''); const ar = r.photo ? '' : arOf(r.id, .85, 1.35); return s ? `<img src="${s}" alt="" loading="lazy" decoding="async"${ar ? ` style="aspect-ratio:${ar}"` : ' onload="this.style.aspectRatio=Math.min(1.35,Math.max(.85,this.naturalWidth/this.naturalHeight))"'} onerror="this.outerHTML='<span class=ph></span>'">` : '<span class="ph"></span>'; };
 
 async function detail(f) {
   cur = f; pick = {}; rpick = {}; adding = null; addingR = null;
@@ -351,7 +353,7 @@ function showRecipe() {
   ${canConv ? `<div class="cats"><button class="cat" data-um="1" aria-pressed="${um !== 'written'}">Show in metric</button></div>` : ''}<h2>Ingredients</h2><ul class="ing">${lines(r.ingredients).map(l => ingLine(l, k, 0)).join('')}</ul>
   ${r.steps.trim() ? `<h2>Steps</h2><ol class="steps">${lines(r.steps).map(l => l[0] === '#' ? `<li class="sec" dir="auto">${esc(l.replace(/^#+\s*/, ''))}</li>` : `<li dir="auto">${esc(convText(l))}</li>`).join('')}</ol>` : ''}
   ${r.notes.trim() ? `<h2>Notes</h2><p dir="auto" class="notes">${esc(convText(r.notes))}</p>` : ''}
-  <a class="btn" href="#/r/${r.id}/edit">Edit recipe</a><button class="ghost" data-gadd="${r.id}">🛒 Add to grocery list</button>${r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}${sharePanel()}`;
+  <div class="acts"><a class="btn" href="#/r/${r.id}/edit">Edit recipe</a><button class="ghost" data-gadd="${r.id}">🛒 Add to grocery list</button>${r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}</div>${sharePanel()}`;
   const ci = document.querySelector('#cf input'); if (ci) { ci.focus(); ci.select(); }
 }
 
@@ -374,7 +376,7 @@ async function editor(id) {
   <details class="paste"><summary>Use another recipe as an ingredient</summary><input id="nq" type="search" class="srch" dir="auto" placeholder="Search your recipes" autocomplete="off"><div id="nres"></div><p class="more">It adds a line like “@id x1 Title”. Change x1 to x0.5 for half a batch, or x2 for two.</p></details>
   <label>Steps, one per line<textarea name="st" rows="6" dir="auto">${esc(r.steps)}</textarea></label>
   <label>Notes<textarea name="n" rows="3" dir="auto">${esc(r.notes)}</textarea></label>
-  <button class="btn">Save recipe</button>${nw ? '' : '<button type="button" class="ghost" data-del="1">Delete recipe</button>'}${!nw && isBuilt(r.id) ? `<button type="button" class="ghost" data-reset="${r.id}">Reset to original</button>` : ''}${!nw && r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}</form>`;
+  <div class="acts"><button class="btn">Save recipe</button>${nw ? '' : '<button type="button" class="ghost" data-del="1">Delete recipe</button>'}${!nw && isBuilt(r.id) ? `<button type="button" class="ghost" data-reset="${r.id}">Reset to original</button>` : ''}${!nw && r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}</div></form>`;
 }
 
 async function saveRecipe(f) {
@@ -884,7 +886,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.6</p>`;
+  <p class="sub gap">Framework Kitchen v2.6.1</p>`;
   alist();
 }
 function alist() {
@@ -1023,7 +1025,7 @@ async function compareView(id) {
   };
   app.innerHTML = `<a class="back" href="#/r/${r.id}">‹ Back to recipe</a><h1 dir="auto">${esc(r.title)}</h1><p class="sub">Highlighted lines are the ones that differ.</p>
   ${card(nw ? 'Your version (in use)' : 'Updated original (in use)', r, r.alt)}${card(nw ? 'New original' : 'Your earlier copy', r.alt, r)}
-  <button class="btn" data-swap="${r.id}">${nw ? 'Use the new version' : 'Restore my copy'}</button><a class="ghost" href="#/r/${r.id}">Keep as it is</a>`;
+  <div class="acts"><button class="btn" data-swap="${r.id}">${nw ? 'Use the new version' : 'Restore my copy'}</button><a class="ghost" href="#/r/${r.id}">Keep as it is</a></div>`;
 }
 app.addEventListener('click', async e => {
   const t = e.target;
