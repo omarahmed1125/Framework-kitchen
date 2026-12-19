@@ -42,10 +42,10 @@ button{font:inherit;cursor:pointer}
 .btn{background:var(--ac);color:var(--ink);border:0;margin:4px 0 20px}
 .ghost{background:transparent;color:var(--tx);border:1px solid var(--ln);margin-left:8px}
 .rl a{display:flex;gap:14px;align-items:center}
-.rl img,.ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--sf);flex:none}
+.rl img,.ph{width:88px;height:66px;border-radius:8px;object-fit:cover;background:var(--sf);flex:none}
 .rl p{color:var(--mu);font-size:14px}
 .empty{color:var(--mu);padding:18px 0}
-.hero{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:12px;margin:0 0 16px}
+.hero{display:block;width:100%;height:auto;max-height:min(70vh,520px);object-fit:contain;background:var(--sf);border-radius:12px;margin:0 0 16px}
 .scale{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 22px;color:var(--mu)}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:999px;background:var(--sf)}
 .stepper button{width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--tx);font-size:20px}
@@ -173,9 +173,9 @@ nav a[aria-current] span{filter:none;opacity:1}
 .addr{flex:1 1 100%}
 .addr .srch{margin:0 0 6px}
 .addr .ghost{margin:8px 0 0}
-.hero.fw{max-height:280px}
+.hero.fw{max-height:min(48vh,340px)}
 .fwl a{display:flex;gap:14px;align-items:center;padding:14px 16px}
-.fwl img,.fwl .ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--sf);flex:none}
+.fwl img,.fwl .ph{width:96px;height:72px;border-radius:10px;object-fit:cover;background:var(--sf);flex:none}
 .catwrap{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
 .catwrap .cats{flex:1;margin-bottom:0}
 .ctgl{flex:none;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mu)}
@@ -183,6 +183,14 @@ nav a[aria-current] span{filter:none;opacity:1}
 .catwrap.off .ctgl svg{transform:rotate(180deg)}
 .catwrap.off .cat[aria-pressed=false]{display:none}
 @media (prefers-reduced-motion:reduce){.ctgl svg{transition:none}}
+.upd .sub{margin:6px 0 0}.upd .btn{margin:0}
+.cmp h3{font:600 12px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:12px 0 4px}
+.cl{list-style:none;margin:0;padding:0}
+.cl li{padding:4px 8px;border-left:3px solid transparent}
+.df{background:rgba(227,176,75,.16)}
+.cl li.df{border-left-color:var(--ac)}
+.add{flex-wrap:wrap}.ires{flex:1 1 100%}
+.rs{border-bottom:0;padding:8px 0}
 </style>
 </head>
 <body>
@@ -238,12 +246,12 @@ function slots() {
     const chip = (o, mineChip) => `<button class="opt" data-i="${i}" data-o="${esc(o)}" aria-pressed="${(pick[i] || []).includes(o)}" dir="auto">${esc(o)}${mineChip ? '<span class="x" data-r="1" aria-label="Remove">×</span>' : ''}</button>`;
     const rchip = id => `<button class="opt rec" data-i="${i}" data-rid="${esc(id)}" aria-pressed="${(rpick[i] || []).includes(id)}" dir="auto">📖 ${esc(rlib[id].title)}${((recx[cur.id] || {})[i] || []).includes(id) ? '<span class="x" data-rr="1" aria-label="Remove">×</span>' : ''}</button>`;
     const add = adding === i
-      ? `<form class="add" data-i="${i}"><input name="v" dir="auto" placeholder="Add your own" maxlength="40" autocomplete="off" required><button class="go">Add</button></form>`
+      ? `<form class="add" data-i="${i}"><input name="v" data-iq="${i}" dir="auto" placeholder="Search ingredients or type a new one" maxlength="40" autocomplete="off" aria-label="Search ingredients"><button class="go">Add</button><div class="ires"></div><button type="button" class="ghost nm" data-icancel="1">Cancel</button></form>`
       : addingR === i ? `<div class="addr"><input class="srch" data-rq="${i}" dir="auto" placeholder="Search your recipes" autocomplete="off" aria-label="Search recipes"><div class="rres"></div><button type="button" class="ghost nm" data-rcancel="1">Cancel</button></div>`
       : `<button class="plus" data-add="${i}" aria-label="Add your own ${esc(s.name)}">+</button>${Object.keys(rlib).length ? `<button class="plus" data-addr="${i}" aria-label="Add a recipe to ${esc(s.name)}">📖</button>` : ''}`;
     return `<section class="slot"><h2>${esc(s.name)}</h2><div class="opts">${s.options.map(o => chip(o)).join('')}${mine(i).map(o => chip(o, 1)).join('')}${recIds(cur, i, rlib).map(rchip).join('')}${add}</div></section>`;
   }).join('');
-  const inp = document.querySelector('.add input'); if (inp) inp.focus();
+  const inp = document.querySelector('.add input'); if (inp) { inp.focus(); ifill(inp); }
   const ri = document.querySelector('.addr input'); if (ri) { ri.focus(); rfill(ri); }
   const rs = cur.slots.flatMap((s, i) => (rpick[i] || []).filter(id => rlib[id])), m = cur.slots.flatMap((s, i) => [...(pick[i] || []), ...(rpick[i] || []).filter(id => rlib[id]).map(id => rlib[id].title)]);
   document.getElementById('meal').textContent = m.length ? m.join(', ') : 'Pick as many options as you like from each slot.';
@@ -255,7 +263,13 @@ function rfill(inp) {
   const rs = Object.values(rlib).filter(r => !used.has(r.id) && T.every(t => norm(r.title + ' ' + (r.tags || []).join(' ')).includes(t))).sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.at - a.at);
   box.innerHTML = rs.slice(0, 6).map(r => `<button type="button" class="pr" data-rpick="${esc(r.id)}" data-i="${i}"><span dir="auto">${esc(r.title)}</span><small>${r.fav ? '★ ' : ''}add</small></button>`).join('') + (rs.length > 6 ? `<p class="more">${rs.length - 6} more. Keep typing to narrow it down.</p>` : '') || '<p class="more">No recipes match.</p>';
 }
-app.addEventListener('input', e => { if (e.target.dataset.rq !== undefined && cur) rfill(e.target); });
+function ifill(inp) {
+  const box = inp.form.querySelector('.ires'), i = +inp.dataset.iq, s = cur.slots[i], q = inp.value.trim(), T = norm(q).split(' ').filter(Boolean), here = [...s.options, ...mine(i)], cn = Object.fromEntries(K.categories);
+  const hits = Object.values(ING).filter(x => !here.includes(x.n) && T.every(t => norm([x.n, ...x.a].join(' ')).includes(t))).sort((a, b) => (b.c === s.c) - (a.c === s.c) || a.n.localeCompare(b.n));
+  const exact = Object.values(ING).some(x => norm(x.n) === norm(q) || x.a.some(a => norm(a) === norm(q)));
+  box.innerHTML = hits.slice(0, 6).map(x => `<button type="button" class="pr" data-ipick="${x.id}" data-i="${i}"><span dir="auto">${esc(x.n)}</span><small>${esc(cn[x.c] || '')} · add</small></button>`).join('') + (hits.length > 6 ? `<p class="more">${hits.length - 6} more. Keep typing to narrow it down.</p>` : '') + (q && !exact ? `<button type="button" class="pr note" data-inew="${i}"><span dir="auto">Add “${esc(q)}” as a new ingredient</span></button>` : '') || '<p class="more">No ingredients match.</p>';
+}
+app.addEventListener('input', e => { if (e.target.dataset.rq !== undefined && cur) rfill(e.target); if (e.target.dataset.iq !== undefined && cur) ifill(e.target); });
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-ctgl]'); if (!b) return;
   const off = b.closest('.catwrap').classList.toggle('off'); chipOff[b.dataset.ctgl] = off; sset('fk-chipsoff', chipOff); b.setAttribute('aria-expanded', !off);
@@ -273,6 +287,11 @@ app.onclick = e => {
   if (e.target.dataset.rcancel) { addingR = null; return slots(); }
   const rp = e.target.closest('[data-rpick]');
   if (rp && !rp.closest('.pf')) { const i = rp.dataset.i, id = rp.dataset.rpick, ex = (recx[cur.id] = recx[cur.id] || {}); ex[i] = [...(ex[i] || []), id]; sset('fk-recx', recx); rpick[i] = [...(rpick[i] || []), id]; addingR = null; return slots(); }
+  const ip = e.target.closest('[data-ipick]');
+  if (ip) { const g = ING[ip.dataset.ipick]; if (g) addIng(+ip.dataset.i, g); return; }
+  const inw = e.target.closest('[data-inew]');
+  if (inw) { addTyped(+inw.dataset.inew, document.querySelector('.add input').value.trim()); return; }
+  if (e.target.dataset.icancel) { adding = null; return slots(); }
   const t = e.target, b = t.closest('.opt');
   if (b && t.dataset.r) {
     const i = b.dataset.i, o = b.dataset.o, id = byName(o);
@@ -289,18 +308,18 @@ app.onclick = e => {
   if (t.id === 'shuf') { cur.slots.forEach((s, i) => { const all = [...s.options, ...mine(i)].map(o => [o, 0]).concat(recIds(cur, i, rlib).map(id => [id, 1])), c = all[Math.random() * all.length | 0]; pick[i] = c[1] ? [] : [c[0]]; rpick[i] = c[1] ? [c[0]] : []; }); slots(); }
 };
 
-app.onsubmit = e => {
-  e.preventDefault(); if (!cur) return;
-  const i = +e.target.dataset.i, s = cur.slots[i], v = e.target.v.value.trim();
-  if (v) {
-    const q = v.toLowerCase();
-    let ing = Object.values(ING).find(x => norm(x.n) === norm(v) || x.a.some(a => norm(a) === norm(v)));
-    if (!ing) { ing = { id: 'u' + Date.now(), n: cap(v), c: s.c || 'other', a: [], custom: 1 }; ING[ing.id] = ing; customs.push(ing); saveIng(); }
-    if (!s.options.includes(ing.n) && !mine(i).includes(ing.n)) { const ex = (extras[cur.id] = extras[cur.id] || {}); ex[i] = [...(ex[i] || []), ing.id]; save(); }
-    pick[i] = [...(pick[i] || []).filter(o => o !== ing.n), ing.n];
-  }
-  adding = null; slots();
+const addIng = (i, ing) => {
+  const s = cur.slots[i];
+  if (!s.options.includes(ing.n) && !mine(i).includes(ing.n)) { const ex = (extras[cur.id] = extras[cur.id] || {}); ex[i] = [...(ex[i] || []), ing.id]; save(); }
+  pick[i] = [...(pick[i] || []).filter(o => o !== ing.n), ing.n]; adding = null; slots();
 };
+const addTyped = (i, v) => {
+  if (!v) { adding = null; return slots(); }
+  let ing = Object.values(ING).find(x => norm(x.n) === norm(v) || x.a.some(a => norm(a) === norm(v)));
+  if (!ing) { ing = { id: 'u' + Date.now(), n: cap(v), c: cur.slots[i].c || 'other', a: [], custom: 1 }; ING[ing.id] = ing; customs.push(ing); saveIng(); }
+  addIng(i, ing);
+};
+app.onsubmit = e => { e.preventDefault(); if (!cur || !e.target.classList.contains('add')) return; addTyped(+e.target.dataset.i, e.target.elements.v.value.trim()); };
 
 // ---- Recipes (stored on this device in IndexedDB) ----
 const db = new Promise((ok, no) => { const r = indexedDB.open('fk', 1); r.onupgradeneeded = () => r.result.createObjectStore('recipes', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -315,23 +334,24 @@ const nval = q => q.trim().split(/\s+/).reduce((t, p) => t + (p.includes('/') ? 
 const scaleLine = (l, k) => k === 1 ? l : l
   .replace(new RegExp('^(' + NUM + ')(?:(\\s*(?:to|-)\\s*)(' + NUM + '))?'), (m, x, sep, y) => fmt(nval(x) * k) + (y ? sep + fmt(nval(y) * k) : ''))
   .replace(new RegExp('\\((about\\s+|~)?(' + NUM + ')(\\s*(?:g|kg|ml|l|oz|lbs?|cups?|tbsp|tsp)\\b)', 'gi'), (m, pre, x, unit) => '(' + (pre || '') + fmt(nval(x) * k) + unit);
-let edFav = false, draft = null, rv = null, sv = 1, customOpen = false, edId = null, edAt = 0, edPhoto = '';
+let edFav = false, draft = null, rv = null, sv = 1, customOpen = false, edId = null, edAt = 0, edPhoto = '', edKeep = {}, upNote = '';
 
 async function recipe(id) {
   cur = null; rv = await one(id); if (!rv) { location.hash = '#/recipes'; return; }
+  upNote = rv.nt && rv.alt ? rv.alk : ''; if (rv.nt) { rv.nt = 0; put(rv); }
   rmap = Object.fromEntries((await all()).map(x => [x.id, x])); sv = rv.servings; customOpen = false; um = unitPref; showRecipe();
 }
 
 function showRecipe() {
   const r = rv, k = sv / r.servings, src0 = r.ingredients + '\n' + r.steps + '\n' + (r.notes || ''), canConv = convText(src0, unitPref === 'written' ? 'metric' : unitPref) !== src0;
-  app.innerHTML = `<a class="back" href="#/recipes">‹ Recipes</a>${heroHtml(r)}
-  <div class="ttl"><h1 dir="auto">${esc(r.title)}</h1><button class="star big" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></div>${(r.tags || []).length ? `<div class="pills">${r.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+  app.innerHTML = `<a class="back" href="#/recipes">‹ Recipes</a>${upBox()}${heroHtml(r)}
+  <div class="ttl"><h1 dir="auto">${esc(r.title)}</h1><button class="star big" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></div>${pillsHtml(r)}
   ${videoBlock(r)}<div class="scale"><span>Servings</span><div class="stepper"><button data-sv="-1" aria-label="Fewer servings">−</button><b>${fmt(sv)}</b><button data-sv="1" aria-label="More servings">+</button></div><button class="ghost" data-cu="1">Custom amount</button></div>
   ${customOpen ? `<form id="cf"><input name="cs" type="number" step="any" min="0.01" max="999" inputmode="decimal" required value="${fmt(sv)}" aria-label="Custom servings"><button class="btn">Set</button><p class="warn">Custom amounts can give impossible measurements, such as 0.6 of a whole egg.</p></form>` : ''}
   ${canConv ? `<div class="cats"><button class="cat" data-um="1" aria-pressed="${um !== 'written'}">Show in metric</button></div>` : ''}<h2>Ingredients</h2><ul class="ing">${lines(r.ingredients).map(l => ingLine(l, k, 0)).join('')}</ul>
   ${r.steps.trim() ? `<h2>Steps</h2><ol class="steps">${lines(r.steps).map(l => l[0] === '#' ? `<li class="sec" dir="auto">${esc(l.replace(/^#+\s*/, ''))}</li>` : `<li dir="auto">${esc(convText(l))}</li>`).join('')}</ol>` : ''}
   ${r.notes.trim() ? `<h2>Notes</h2><p dir="auto" class="notes">${esc(convText(r.notes))}</p>` : ''}
-  <a class="btn" href="#/r/${r.id}/edit">Edit recipe</a><button class="ghost" data-gadd="${r.id}">🛒 Add to grocery list</button>${sharePanel()}`;
+  <a class="btn" href="#/r/${r.id}/edit">Edit recipe</a><button class="ghost" data-gadd="${r.id}">🛒 Add to grocery list</button>${r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}${sharePanel()}`;
   const ci = document.querySelector('#cf input'); if (ci) { ci.focus(); ci.select(); }
 }
 
@@ -339,7 +359,7 @@ async function editor(id) {
   cur = null; const nw = id === 'new';
   const r = nw ? (draft || { servings: 2, title: '', ingredients: '', steps: '', notes: '' }) : await one(id);
   if (!r) { location.hash = '#/recipes'; return; }
-  draft = null; edId = nw ? null : r.id; edAt = r.at || 0; edPhoto = r.photo || ''; edFav = !!r.fav;
+  draft = null; edId = nw ? null : r.id; edAt = r.at || 0; edPhoto = r.photo || ''; edFav = !!r.fav; edKeep = nw ? {} : keepOf(r);
   edList = await all().catch(() => []); const known = [...new Set([...BASE_TAGS, ...edList.flatMap(x => x.tags || [])])];
   app.innerHTML = `<a class="back" href="#/recipes">‹ Recipes</a><h1>${nw ? 'New recipe' : 'Edit recipe'}</h1>
   ${nw ? '<details class="paste"><summary>Paste a recipe to fill the form</summary><textarea id="pt" rows="6" dir="auto" placeholder="Paste the recipe text here"></textarea><button type="button" class="ghost nm" id="pfill">Fill the form</button></details>' : ''}
@@ -349,17 +369,19 @@ async function editor(id) {
   <label>Photo${edPhoto ? ' (pick a new one to replace it)' : ''}<input type="file" name="p" accept="image/*"></label>
   <label>Video link (YouTube or any web page)<input name="vd" dir="ltr" value="${esc(r.video || '')}" placeholder="https://"></label>
   <label>Servings (a whole number, or a number ending in .5)<input name="s" type="number" step="any" min="0.5" max="50" required inputmode="decimal" value="${r.servings}"></label>
+  <label>Time in minutes (optional)<input name="tm" type="number" min="1" max="2880" step="1" inputmode="numeric" placeholder="${TIMES[r.id] ? TIMES[r.id].m : 'for example 30'}" value="${r.mins || ''}"></label>
   <label>Ingredients, one per line (start with a number to let it scale)<textarea name="i" rows="6" dir="auto">${esc(r.ingredients)}</textarea></label>
   <details class="paste"><summary>Use another recipe as an ingredient</summary><input id="nq" type="search" class="srch" dir="auto" placeholder="Search your recipes" autocomplete="off"><div id="nres"></div><p class="more">It adds a line like “@id x1 Title”. Change x1 to x0.5 for half a batch, or x2 for two.</p></details>
   <label>Steps, one per line<textarea name="st" rows="6" dir="auto">${esc(r.steps)}</textarea></label>
   <label>Notes<textarea name="n" rows="3" dir="auto">${esc(r.notes)}</textarea></label>
-  <button class="btn">Save recipe</button>${nw ? '' : '<button type="button" class="ghost" data-del="1">Delete recipe</button>'}</form>`;
+  <button class="btn">Save recipe</button>${nw ? '' : '<button type="button" class="ghost" data-del="1">Delete recipe</button>'}${!nw && isBuilt(r.id) ? `<button type="button" class="ghost" data-reset="${r.id}">Reset to original</button>` : ''}${!nw && r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}</form>`;
 }
 
 async function saveRecipe(f) {
   const v = n => f.elements[n].value, file = f.elements.p.files[0];
   const vraw = v('vd').trim(); if (vraw && !cleanUrl(vraw)) { alert('That does not look like a web link. Paste the full address, for example https://youtu.be/...'); return; }
-  const r = { id: edId || 'r' + Date.now(), at: edAt || Date.now(), title: v('t').trim(), servings: +v('s') || 1, ingredients: v('i'), steps: v('st'), notes: v('n'), tags: parseTags(v('tg')), fav: edFav, video: cleanUrl(v('vd')), photo: file ? await shrink(file) : edPhoto };
+  const r = { ...edKeep, id: edId || 'r' + Date.now(), at: edAt || Date.now(), title: v('t').trim(), servings: +v('s') || 1, ingredients: v('i'), steps: v('st'), notes: v('n'), tags: parseTags(v('tg')), fav: edFav, video: cleanUrl(v('vd')), photo: file ? await shrink(file) : edPhoto };
+  if (+v('tm') > 0) r.mins = Math.min(Math.round(+v('tm')), 2880);
   const map = Object.fromEntries((await all()).map(x => [x.id, x])); map[r.id] = r;
   if (loops(r.id, map)) { alert('Those recipes would include each other in a loop. Remove the recipe you just added.'); return; }
   await put(r); location.hash = '#/r/' + r.id;
@@ -388,11 +410,12 @@ app.addEventListener('input', e => {
 // ---- Pantry, planner, backup ----
 let have = ls('fk-have2', []), plan = ls('fk-plan', {}), preload = false, padd = null;
 let pq = '', pcat = '', pres = false, prs = [];
-const owned = ids => ids.every(id => have.includes(id) || always.includes(id));
-const haveNames = () => have.flatMap(id => ING[id] ? [ING[id].n, ...ING[id].a] : []).map(x => x.toLowerCase());
+const GRP = { nuts: ['almonds', 'cashews', 'walnuts', 'pistachios', 'hazelnuts', 'pine-nuts', 'peanuts'], seeds: ['sesame-seeds', 'sunflower-seeds', 'pumpkin-seeds', 'chia-seeds', 'flaxseeds'] };
+const owned = ids => ids.every(id => have.includes(id) || always.includes(id) || (GRP[id] || []).some(g => have.includes(g) || always.includes(g)));
+const haveNames = () => have.flatMap(id => ING[id] ? [ING[id].n, ...ING[id].a, ...(GRP[id] || []).flatMap(g => ING[g] ? [ING[g].n, ...ING[g].a] : [])] : []).map(x => x.toLowerCase());
 const recIds = (f, i, lib) => [...new Set([...(f.slots[i].recs || []), ...((recx[f.id] || {})[i] || [])])].filter(id => lib[id]);
 const recFull = (r, lib) => { const nm = haveNames(), L = flatLines(r, lib); return L.length > 0 && L.every(l => nm.some(h => l.toLowerCase().includes(h))); };
-const CC = { pro: '#c8553d', veg: '#6b9a4f', grain: '#c9a45c', dairy: '#e6d29a', fruit: '#8e5a8c', sauce: '#d9822b', herb: '#5fb59a', other: '#7d8a94' };
+const CC = { pro: '#c8553d', veg: '#6b9a4f', grain: '#c9a45c', dairy: '#e6d29a', fruit: '#8e5a8c', sauce: '#d9822b', herb: '#5fb59a', nuts: '#a9744f', other: '#7d8a94' };
 
 function calc() {
   const names = haveNames(), rmapP = Object.fromEntries(prs.map(x => [x.id, x]));
@@ -511,10 +534,23 @@ const order = () => [...Array(7).keys()].map(k => (weekStart + k) % 7);
 const todayCard = () => { sortPlan(); const te = plan[todayIdx()] || []; return te.length ? `<section class="today"><h2>Today<span class="n">${DAYS[todayIdx()]}</span></h2><ul>${te.map(e => `<li>${entry(e, 1)}</li>`).join('')}</ul></section>` : ''; };
 
 async function seed() {
-  const done = ls('fk-seeded', []);
+  // Each built-in recipe is copied into this device once. Later changes in data.js reach the copy like this:
+  // never edited here -> replaced; edited here -> kept, the new version waits next to it; old copy of unknown history -> replaced, the old one is kept.
+  const done = ls('fk-seeded', []), have0 = Object.fromEntries((await all()).map(x => [x.id, x]));
   for (const r of K.recipes || []) {
-    if (!done.includes(r.id)) { await put({ ...r, at: Date.now() }); done.push(r.id); }
-    else { const ex = await one(r.id); if (ex && !ex.tags && r.tags) await put({ ...ex, tags: r.tags }); }
+    const dh = rhash(r);
+    if (!done.includes(r.id)) { await put({ ...r, at: Date.now(), h: dh }); done.push(r.id); continue; }
+    const c = have0[r.id]; if (!c) continue;
+    const n = { ...c }; let d = false;
+    if (!n.tags && r.tags) { n.tags = r.tags; d = true; }
+    if (n.h !== dh) {
+      const cur = rhash(n), tg = [...new Set([...(n.tags || []), ...(r.tags || [])])], stale = () => { if (n.alk === 'new') { delete n.alt; delete n.alk; delete n.ah; delete n.nt; } };
+      if (cur === dh) { n.h = dh; stale(); d = true; }
+      else if (n.h && cur === n.h) { Object.assign(n, txt(r), { h: dh, tags: tg }); stale(); d = true; }
+      else if (n.h) { if (n.ah !== dh) { n.alt = txt(r); n.alk = 'new'; n.ah = dh; n.nt = 1; n.tags = tg; d = true; } }
+      else { n.alt = txt(c); n.alk = 'old'; Object.assign(n, txt(r), { h: dh, tags: tg }); n.nt = 1; d = true; }
+    }
+    if (d) await put(n);
   }
   sset('fk-seeded', done);
 }
@@ -522,7 +558,7 @@ async function seed() {
 // ---- v2.1a: tags, favorites, search, quick add, plan notes ----
 const BASE_TAGS = ['quick', 'budget', 'high-protein', 'egyptian', 'asian', 'breakfast', 'lunch', 'dinner', 'vegetarian', 'snack'];
 const parseTags = s => [...new Set(s.split(/[,،]/).map(x => x.trim().toLowerCase()).filter(Boolean))];
-let fq = '', ftag = '', rq = '', rtag = '', prsAll = [];
+let fq = '', ftags = [], rq = '', rtags = [], prsAll = [], rsort = ls('fk-rsort', 'new');
 const svTxt = e => e.s ? `<span class="n" dir="ltr">${fmt(e.s)} serving${e.s == 1 ? '' : 's'}</span>` : '';
 const svBase = (e, rsv) => e.s || (e.k === 'r' && rsv[e.id]) || 1;
 const svRow = (e, i, j, rsv) => e.k === 'n' ? '' : `<div class="psv"><span>Servings</span><div class="stepper"><button type="button" data-psv="${i}.${j}.-1" aria-label="Fewer servings">−</button><span class="sn">${fmt(svBase(e, rsv))}</span><button type="button" data-psv="${i}.${j}.1" aria-label="More servings">+</button></div>${e.k === 'r' && !e.s ? '<small>recipe default</small>' : ''}</div>`;
@@ -533,13 +569,13 @@ function home() {
   const tg = [...new Set(D.flatMap(f => (f.tags || '').split(',').filter(Boolean)))].sort();
   app.innerHTML = `<h1>Framework Kitchen</h1><p class="sub">Learn the formula, then cook with what you have.</p>${todayCard()}
   <input id="fq" type="search" class="srch" dir="auto" placeholder="Search frameworks or ingredients" value="${esc(fq)}" aria-label="Search frameworks">
-  ${chipRow('f', [['', 'All'], ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${ftag === c}">${esc(n)}</button>`).join(''))}
+  ${chipRow('f', [['', 'All'], ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${c === '' ? !ftags.length : ftags.includes(c)}">${esc(n)}</button>`).join(''))}
   <ul class="list fwl" id="fl"></ul>`;
   flist();
 }
 function flist() {
   const T = norm(fq).split(' ').filter(Boolean);
-  const fs = D.filter(f => (!ftag || (f.tags || '').split(',').includes(ftag)) && (!T.length || T.every(t => norm([f.name, f.blurb, f.tags || '', ...f.slots.map(s => s.name), ...f.slots.flatMap(s => s.options)].join(' ')).includes(t))));
+  const fs = D.filter(f => (!ftags.length || ftags.every(t => (f.tags || '').split(',').includes(t))) && (!T.length || T.every(t => norm([f.name, f.blurb, f.tags || '', ...f.slots.map(s => s.name), ...f.slots.flatMap(s => s.options)].join(' ')).includes(t))));
   document.getElementById('fl').innerHTML = fs.map(f => `<li><a href="#/${f.id}">${thumbHtml({ id: f.img })}<div><h2>${esc(f.name)}</h2><div class="pills">${f.slots.map(s => `<span>${esc(s.name)}</span>`).join('')}</div><p>${esc(f.blurb)}</p></div></a></li>`).join('') || '<li class="empty">No frameworks match.</li>';
 }
 
@@ -548,14 +584,17 @@ async function recipes() {
   const tags = [...new Set(prsAll.flatMap(r => r.tags || []))].sort();
   app.innerHTML = `<h1>Recipes</h1><p class="sub">Your recipes are stored on this device.</p><a class="btn" href="#/r/new">New recipe</a><label class="ghost">Import recipe<input type="file" id="irf" accept=".json,.txt,application/json,text/plain" hidden></label>
   <input id="rq" type="search" class="srch" dir="auto" placeholder="Search recipes or ingredients" value="${esc(rq)}" aria-label="Search recipes">
-  ${chipRow('r', [['', 'All'], ['*fav', '★ Favorites'], ...tags.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-rt="${esc(c)}" aria-pressed="${rtag === c}">${esc(n)}</button>`).join(''))}
+  ${chipRow('r', [['', 'All'], ['*fav', '★ Favorites'], ...tags.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-rt="${esc(c)}" aria-pressed="${c === '' ? !rtags.length : rtags.includes(c)}">${esc(n)}</button>`).join(''))}
+  <div class="srow rs"><label for="rsort">Sort by</label><select id="rsort">${[['new', 'Newest'], ['fast', 'Fastest'], ['az', 'A to Z']].map(([v, n]) => `<option value="${v}"${rsort === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
   <ul class="list rl" id="rlist"></ul>`;
   rlist();
 }
 function rlist() {
   const T = norm(rq).split(' ').filter(Boolean);
-  const rs = prsAll.filter(r => (!rtag || (rtag === '*fav' ? r.fav : (r.tags || []).includes(rtag))) && (!T.length || T.every(t => norm([r.title, ...(r.tags || []), r.ingredients].join(' ')).includes(t))));
-  document.getElementById('rlist').innerHTML = rs.map(r => `<li><a href="#/r/${r.id}">${thumbHtml(r)}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}${(r.tags || []).length ? ' · ' + r.tags.map(esc).join(', ') : ''}</p></div></a><button class="star" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></li>`).join('') || `<li class="empty">${prsAll.length ? 'No recipes match.' : 'No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.'}</li>`;
+  let rs = prsAll.filter(r => (!rtags.length || rtags.every(t => t === '*fav' ? r.fav : (r.tags || []).includes(t))) && (!T.length || T.every(t => norm([r.title, ...(r.tags || []), r.ingredients].join(' ')).includes(t))));
+  if (rsort === 'fast') rs = [...rs].sort((a, b) => (minsOf(a) || 1e9) - (minsOf(b) || 1e9));
+  else if (rsort === 'az') rs = [...rs].sort((a, b) => a.title.localeCompare(b.title));
+  document.getElementById('rlist').innerHTML = rs.map(r => `<li><a href="#/r/${r.id}">${thumbHtml(r)}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}${timeLabel(r) ? ' · ' + timeLabel(r) : ''}${(r.tags || []).length ? ' · ' + r.tags.map(esc).join(', ') : ''}</p></div></a><button class="star" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></li>`).join('') || `<li class="empty">${prsAll.length ? 'No recipes match.' : 'No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.'}</li>`;
 }
 async function toggleFav(id) {
   const r = await one(id); if (!r) return; r.fav = !r.fav; await put(r);
@@ -594,8 +633,8 @@ app.addEventListener('change', e => {
 app.addEventListener('click', e => {
   const t = e.target, sb = t.closest('[data-star]');
   if (sb) toggleFav(sb.dataset.star);
-  if (t.dataset.ft !== undefined) { ftag = t.dataset.ft; document.querySelectorAll('[data-ft]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ft === ftag)); flist(); }
-  if (t.dataset.rt !== undefined) { rtag = t.dataset.rt; document.querySelectorAll('[data-rt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rt === rtag)); rlist(); }
+  if (t.dataset.ft !== undefined) { ftags = chipSet(ftags, t.dataset.ft); chipPress('data-ft', ftags); flist(); }
+  if (t.dataset.rt !== undefined) { rtags = chipSet(rtags, t.dataset.rt); chipPress('data-rt', rtags); rlist(); }
   if (t.dataset.tg !== undefined && t.closest('#rf')) {
     const i = document.getElementById('rf').elements.tg, x = t.dataset.tg, a = parseTags(i.value);
     i.value = (a.includes(x) ? a.filter(y => y !== x) : [...a, x]).join(', ');
@@ -661,7 +700,7 @@ function ytId(u) {
 }
 const videoBlock = r => {
   if (!r.video) return ''; const y = ytId(r.video);
-  return y && location.protocol !== 'file:' ? `<details class="paste vid"><summary>▶ Watch the video</summary><div class="vf"><iframe src="https://www.youtube-nocookie.com/embed/${y.id}${y.t ? '?start=' + y.t : ''}" title="Recipe video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="more">Needs an internet connection. <a href="${esc(r.video)}" target="_blank" rel="noopener">Open on YouTube ›</a></p></details>`
+  return y && location.protocol !== 'file:' ? `<details class="paste vid"><summary>Watch the video</summary><div class="vf"><iframe src="https://www.youtube-nocookie.com/embed/${y.id}${y.t ? '?start=' + y.t : ''}" title="Recipe video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="more">Needs an internet connection. <a href="${esc(r.video)}" target="_blank" rel="noopener">Open on YouTube ›</a></p></details>`
     : `<a class="ghost nm vlink" href="${esc(r.video)}" target="_blank" rel="noopener">▶ Watch the video</a>${y ? '<p class="more">Videos play inside the app once it is opened from its web address.</p>' : ''}`;
 };
 
@@ -731,7 +770,7 @@ function showImport(d) {
 async function importBundle(d) {
   const ex = Object.fromEntries((await all()).map(x => [x.id, x])), idm = {}, skip = new Set(); let n = 0;
   d.recipes.forEach(r => { const e = ex[r.id]; if (e && e.title === r.title && e.ingredients === r.ingredients && e.steps === r.steps) { idm[r.id] = r.id; skip.add(r.id); } else idm[r.id] = e ? 'r' + Date.now() + (n++) : String(r.id).replace(/[^\w-]/g, ''); });
-  for (const r of d.recipes) if (!skip.has(r.id)) await put({ id: idm[r.id], at: Date.now() + n++, title: String(r.title || 'Recipe').slice(0, 120), servings: Math.max(0.5, +r.servings || 1), ingredients: String(r.ingredients || '').replace(/^@(\S+)/gm, (m, i) => '@' + (idm[i] || i)), steps: String(r.steps || ''), notes: String(r.notes || ''), tags: (Array.isArray(r.tags) ? r.tags : []).map(t => String(t).toLowerCase().slice(0, 30)).slice(0, 12), fav: false, video: cleanUrl(String(r.video || '')), photo: /^data:image\//.test(r.photo || '') ? r.photo : '' });
+  for (const r of d.recipes) if (!skip.has(r.id)) await put({ id: idm[r.id], at: Date.now() + n++, title: String(r.title || 'Recipe').slice(0, 120), servings: Math.max(0.5, +r.servings || 1), ingredients: String(r.ingredients || '').replace(/^@(\S+)/gm, (m, i) => '@' + (idm[i] || i)), steps: String(r.steps || ''), notes: String(r.notes || ''), tags: (Array.isArray(r.tags) ? r.tags : []).map(t => String(t).toLowerCase().slice(0, 30)).slice(0, 12), fav: false, ...(+r.mins > 0 ? { mins: Math.min(Math.round(+r.mins), 2880) } : {}), video: cleanUrl(String(r.video || '')), photo: /^data:image\//.test(r.photo || '') ? r.photo : '' });
   return idm[d.root || d.recipes[0].id];
 }
 app.addEventListener('click', async e => {
@@ -845,7 +884,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.5</p>`;
+  <p class="sub gap">Framework Kitchen v2.6</p>`;
   alist();
 }
 function alist() {
@@ -913,13 +952,13 @@ app.addEventListener('click', e => {
 });
 
 // ---- v2.2c: substitution catalogue ----
-let sq = '', stag = '', AIDX = null, AIDXN = 0;
+let sq = '', stags = [], AIDX = null, AIDXN = 0;
 const getIdx = () => { const n = Object.keys(ING).length; if (!AIDX || AIDXN !== n) { AIDX = aliasIndex(); AIDXN = n; } return AIDX; };
 const STAG = { alcohol: 'Alcohol', dairy: 'Dairy', sauces: 'Sauces', acids: 'Acids', spices: 'Spices', grains: 'Grains', vegetables: 'Vegetables', fats: 'Fats', sweeteners: 'Sweeteners', protein: 'Protein', 'dairy-free': 'Dairy-free', 'egg-free': 'Egg-free', bake: 'Baking', cook: 'Cooking' };
 const SUBS = (K.substitutions || []).map(l => { const [f, u, n, t] = l.split('|'); return { fs: f.split('/').map(x => x.trim()), u: u.split(';').map(x => x.trim()), n: n || '', t: (t || '').split(',').filter(Boolean) }; });
 const isCanon = (f, id) => [ING[id].n, ING[id].n + 's', ING[id].n + 'es'].some(x => norm(x) === norm(f));
 function subIds() { if (!SUBS.ids) { SUBS.ids = true; SUBS.forEach(e => { const m = e.fs.map(f => [f, matchIng(f, getIdx())]).filter(x => x[1]); e.ids = m.map(x => x[1]); e.canon = m.filter(x => isCanon(x[0], x[1])).map(x => x[1]); }); } }
-function entriesFor(l) {
+function entriesOne(l) {
   subIds(); const id = matchIng(l, getIdx()), T = ' ' + norm(l.replace(/[(),.;:]/g, ' ')) + ' ', has = f => T.includes(' ' + norm(f) + ' ');
   // A swap written for one variant (chicken breast) must not show on a line that names another variant (chicken thighs).
   return SUBS.filter(e => id ? e.ids.includes(id) && (e.canon.includes(id) || e.fs.some(has) || !ING[id].a.some(a => /[a-z]/i.test(a) && has(a))) : e.fs.some(has));
@@ -931,20 +970,77 @@ function subsView() {
   cur = null;
   app.innerHTML = `<a class="back" href="#/pantry">‹ Pantry</a><h1>Substitutions</h1><p class="sub">What to use when you are missing something. This is general guidance: results vary, so taste as you go and check labels for allergens.</p>
   <input id="sbq" type="search" class="srch" dir="auto" placeholder="Search: butter, wine, زبدة…" autocomplete="off" value="${esc(sq)}" aria-label="Search substitutions">
-  ${chipRow('s', [['', 'All'], ...Object.entries(STAG)].map(([c, n]) => `<button class="cat" data-st="${c}" aria-pressed="${stag === c}">${n}</button>`).join(''))}
+  ${chipRow('s', [['', 'All'], ...Object.entries(STAG)].map(([c, n]) => `<button class="cat" data-st="${c}" aria-pressed="${c === '' ? !stags.length : stags.includes(c)}">${n}</button>`).join(''))}
   <ul class="list" id="sbl"></ul>`;
   slist();
 }
 function slist() {
   subIds(); const T = norm(sq).split(' ').filter(Boolean);
   const hay = e => norm([...e.fs, ...e.u, e.n, e.t.join(' '), ...e.ids.flatMap(id => ING[id] ? ING[id].a : [])].join(' '));
-  const es = SUBS.filter(e => (!stag || e.t.includes(stag)) && (!T.length || T.every(t => hay(e).includes(t))));
+  const es = SUBS.filter(e => (!stags.length || stags.every(t => e.t.includes(t))) && (!T.length || T.every(t => hay(e).includes(t))));
   document.getElementById('sbl').innerHTML = es.map(e => `<li>${subCard(e)}</li>`).join('') || '<li class="empty">Nothing found. Try another word.</li>';
 }
 app.addEventListener('input', e => { if (e.target.id === 'sbq') { sq = e.target.value; slist(); } });
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-st]'); if (!b) return;
-  stag = b.dataset.st; document.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', x.dataset.st === stag)); slist();
+  stags = chipSet(stags, b.dataset.st); chipPress('data-st', stags); slist();
+});
+
+// ---- v2.6: time, safe recipe updates with compare, multi-select chips, substitutes for "A or B" lines ----
+const TIMES = {}; (K.times || []).forEach(x => { const [id, m, w] = x.split(':'); TIMES[id] = { m: +m || 0, w: !!w }; });
+const minsOf = r => r.mins > 0 ? r.mins : (TIMES[r.id] ? TIMES[r.id].m : 0);
+const tmTxt = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+const timeLabel = r => { const m = minsOf(r); return m ? '⏱ ' + tmTxt(m) + (!(r.mins > 0) && TIMES[r.id] && TIMES[r.id].w ? ' + waiting' : '') : ''; };
+const pillsHtml = r => { const P = [timeLabel(r), ...(r.tags || [])].filter(Boolean); return P.length ? `<div class="pills">${P.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''; };
+const chipSet = (arr, v) => v === '' ? [] : arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v];
+const chipPress = (attr, arr) => document.querySelectorAll('[' + attr + ']').forEach(b => { const v = b.getAttribute(attr); b.setAttribute('aria-pressed', v === '' ? !arr.length : arr.includes(v)); });
+app.addEventListener('change', e => { if (e.target.id === 'rsort') { rsort = e.target.value; sset('fk-rsort', rsort); rlist(); } });
+app.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !cur) return;
+  if (e.target.dataset.iq !== undefined) { adding = null; slots(); }
+  if (e.target.dataset.rq !== undefined) { addingR = null; slots(); }
+});
+
+// A line like "bread flour or all-purpose flour" gets the swaps of both ingredients.
+function entriesFor(l) {
+  const out = entriesOne(l), P = l.split(/\s+or\s+/i);
+  if (P.length > 1) P.forEach(p => entriesOne(p).forEach(e => { if (!out.includes(e)) out.push(e); }));
+  return out;
+}
+
+// Built-in recipe updates. h = fingerprint of the original text this copy was last synced to.
+const rhash = r => { const s = [r.title, r.servings, r.ingredients, r.steps, r.notes || ''].join('\u0001'); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + s.length.toString(36); };
+const txt = o => ({ title: o.title, servings: o.servings, ingredients: o.ingredients, steps: o.steps, notes: o.notes || '' });
+const keepOf = r => { const o = {}; ['h', 'alt', 'alk', 'ah', 'nt'].forEach(k => { if (r[k] !== undefined) o[k] = r[k]; }); return o; };
+const isBuilt = id => (K.recipes || []).some(x => x.id === id);
+const upBox = () => upNote ? `<section class="today upd" role="status"><h2>${upNote === 'new' ? 'Update available' : 'Recipe updated'}</h2><p class="sub">${upNote === 'new' ? 'The original of this recipe changed. You edited your copy, so it was left as it is.' : 'This recipe was updated to the latest original. Your earlier copy is kept.'}</p><div class="shr"><a class="btn" href="#/r/${rv.id}/compare">Compare</a><button type="button" class="ghost nm" data-updis="1">Dismiss</button></div></section>` : '';
+
+async function compareView(id) {
+  cur = null; const r = await one(id); if (!r || !r.alt) { location.hash = '#/r/' + id; return; }
+  const nw = r.alk === 'new', card = (label, o, p) => {
+    const part = (h, k) => { const ps = new Set(lines(String(p[k] || ''))), L = lines(String(o[k] || '')); return L.length ? `<h3>${h}</h3><ul class="cl">${L.map(l => `<li dir="auto"${ps.has(l) ? '' : ' class="df"'}>${esc(l.replace(/^#+\s*/, ''))}</li>`).join('')}</ul>` : ''; };
+    return `<section class="today cmp"><h2>${label}</h2><p class="sub"><b dir="auto"${o.title === p.title ? '' : ' class="df"'}>${esc(o.title)}</b> · serves ${esc(fmt(o.servings))}${o.servings === p.servings ? '' : ' <span class="df">different</span>'}</p>${part('Ingredients', 'ingredients')}${part('Steps', 'steps')}${part('Notes', 'notes')}</section>`;
+  };
+  app.innerHTML = `<a class="back" href="#/r/${r.id}">‹ Back to recipe</a><h1 dir="auto">${esc(r.title)}</h1><p class="sub">Highlighted lines are the ones that differ.</p>
+  ${card(nw ? 'Your version (in use)' : 'Updated original (in use)', r, r.alt)}${card(nw ? 'New original' : 'Your earlier copy', r.alt, r)}
+  <button class="btn" data-swap="${r.id}">${nw ? 'Use the new version' : 'Restore my copy'}</button><a class="ghost" href="#/r/${r.id}">Keep as it is</a>`;
+}
+app.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.dataset.updis) { upNote = ''; showRecipe(); }
+  if (t.dataset.swap) {
+    const r = await one(t.dataset.swap); if (!r || !r.alt) return;
+    const n = { ...r, ...txt(r.alt), alt: txt(r), nt: 0 };
+    if (r.alk === 'new') { n.alk = 'old'; n.h = r.ah; delete n.ah; } else { n.alk = 'new'; n.ah = r.h; }
+    await put(n); location.hash = '#/r/' + r.id;
+  }
+  if (t.dataset.reset) {
+    const id = t.dataset.reset, o = (K.recipes || []).find(x => x.id === id), r = await one(id); if (!o || !r) return;
+    if (rhash(r) === rhash(o)) { alert('This recipe already matches the original.'); return; }
+    if (!confirm('Replace this recipe with the original text? Your current version is kept, so you can switch back.')) return;
+    const n = { ...r, ...txt(o), alt: txt(r), alk: 'old', h: rhash(o), nt: 0 }; delete n.ah;
+    await put(n); location.hash = '#/r/' + id;
+  }
 });
 
 function route() {
@@ -953,7 +1049,7 @@ function route() {
   const key = { recipes: 'r', r: 'r', pantry: 'p', plan: 'm', grocery: 'm', subs: 'p', settings: 's' }[a] || 'f';
   document.querySelectorAll('nav a').forEach(l => l.toggleAttribute('aria-current', l.dataset.n === key));
   const f = D.find(x => x.id === a);
-  const go = a.startsWith('import=') ? importView(a.slice(7)) : a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'subs' ? subsView() : a === 'grocery' ? groceryView() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : recipe(b)) : (f ? detail(f) : home());
+  const go = a.startsWith('import=') ? importView(a.slice(7)) : a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'subs' ? subsView() : a === 'grocery' ? groceryView() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : c === 'compare' ? compareView(b) : recipe(b)) : (f ? detail(f) : home());
   Promise.resolve(go).then(() => scrollTo(0, 0)).catch(() => { app.innerHTML = '<p class="sub">Saving isn’t available in this browser mode. Open the app in a normal browser window.</p>'; });
 }
 addEventListener('hashchange', route); seed().catch(() => {}).then(route);
