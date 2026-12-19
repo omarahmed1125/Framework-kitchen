@@ -189,6 +189,11 @@ nav a[aria-current] span{filter:none;opacity:1}
 .df{background:rgba(227,176,75,.16)}
 .cl li.df{border-left-color:var(--ac)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}.acts .btn,.acts .ghost{margin:0}
+.ck{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px;padding:12px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:14px}
+.ck span{margin-inline-end:auto}
+.ck .ghost{margin:0;font-size:15px;padding:0 16px;border-radius:999px;color:var(--ac);border-color:var(--ac)}
+.ck .un{color:var(--mu);border-color:var(--ln)}
+#app>.ck{animation:none}
 .add{flex-wrap:wrap}.ires{flex:1 1 100%}
 .rs{border-bottom:0;padding:8px 0}
 </style>
@@ -353,7 +358,7 @@ function showRecipe() {
   ${canConv ? `<div class="cats"><button class="cat" data-um="1" aria-pressed="${um !== 'written'}">Show in metric</button></div>` : ''}<h2>Ingredients</h2><ul class="ing">${lines(r.ingredients).map(l => ingLine(l, k, 0)).join('')}</ul>
   ${r.steps.trim() ? `<h2>Steps</h2><ol class="steps">${lines(r.steps).map(l => l[0] === '#' ? `<li class="sec" dir="auto">${esc(l.replace(/^#+\s*/, ''))}</li>` : `<li dir="auto">${esc(convText(l))}</li>`).join('')}</ol>` : ''}
   ${r.notes.trim() ? `<h2>Notes</h2><p dir="auto" class="notes">${esc(convText(r.notes))}</p>` : ''}
-  <div class="acts"><a class="btn" href="#/r/${r.id}/edit">Edit recipe</a><button class="ghost" data-gadd="${r.id}">🛒 Add to grocery list</button>${r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}</div>${sharePanel()}`;
+  ${cookRow(r)}<div class="acts"><a class="btn" href="#/r/${r.id}/edit">Edit recipe</a><button class="ghost" data-gadd="${r.id}">🛒 Add to grocery list</button>${r.alt ? `<a class="ghost" href="#/r/${r.id}/compare">Compare versions</a>` : ''}</div>${sharePanel()}`;
   const ci = document.querySelector('#cf input'); if (ci) { ci.focus(); ci.select(); }
 }
 
@@ -396,7 +401,7 @@ app.addEventListener('click', async e => {
   if (t.dataset.cu) { customOpen = !customOpen; showRecipe(); }
   if (t.dataset.del) {
     const used = (await all()).filter(x => x.id !== edId && x.ingredients.split('\n').some(l => l.startsWith('@' + edId + ' ') || l === '@' + edId));
-    if (confirm(used.length ? 'This recipe is used inside: ' + used.map(x => x.title).join(', ') + '. Delete it anyway?' : 'Delete this recipe?')) { await del(edId); location.hash = '#/recipes'; }
+    if (confirm(used.length ? 'This recipe is used inside: ' + used.map(x => x.title).join(', ') + '. Delete it anyway?' : 'Delete this recipe?')) { await del(edId); delete cooked[edId]; sset('fk-cooked', cooked); location.hash = '#/recipes'; }
   }
 });
 app.addEventListener('submit', e => {
@@ -485,7 +490,7 @@ async function planner() {
 
 async function exportAll() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', v: 2, recipes: await all(), ing: customs, extras, recx, have, always, plan })], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', v: 2, recipes: await all(), ing: customs, extras, recx, have, always, plan, cooked })], { type: 'application/json' }));
   a.download = 'framework-kitchen-backup.json'; a.click();
 }
 async function importAll(file) {
@@ -496,7 +501,7 @@ async function importAll(file) {
       (d.ing || []).forEach(x => { if (!ING[x.id]) { ING[x.id] = x; customs.push(x); } });
       extras = d.extras || extras; if (d.recx) { recx = d.recx; sset('fk-recx', recx); } have = d.have || have; if (Array.isArray(d.always)) always = d.always; saveIng(); save(); sset('fk-have2', have); sset('fk-always', always);
     }
-    plan = d.plan || plan; sset('fk-plan', plan);
+    plan = d.plan || plan; sset('fk-plan', plan); if (d.cooked) { cooked = d.cooked; sset('fk-cooked', cooked); }
     alert('Backup restored.'); recipes();
   } catch (e) { alert('That file is not a Framework Kitchen backup.'); }
 }
@@ -572,6 +577,7 @@ function home() {
   app.innerHTML = `<h1>Framework Kitchen</h1><p class="sub">Learn the formula, then cook with what you have.</p>${todayCard()}
   <input id="fq" type="search" class="srch" dir="auto" placeholder="Search frameworks or ingredients" value="${esc(fq)}" aria-label="Search frameworks">
   ${chipRow('f', [['', 'All'], ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${c === '' ? !ftags.length : ftags.includes(c)}">${esc(n)}</button>`).join(''))}
+  <div class="acts"><button type="button" class="ghost" data-surp="1">🎲 Surprise me</button></div><div id="sp"></div>
   <ul class="list fwl" id="fl"></ul>`;
   flist();
 }
@@ -587,16 +593,18 @@ async function recipes() {
   app.innerHTML = `<h1>Recipes</h1><p class="sub">Your recipes are stored on this device.</p><a class="btn" href="#/r/new">New recipe</a><label class="ghost">Import recipe<input type="file" id="irf" accept=".json,.txt,application/json,text/plain" hidden></label>
   <input id="rq" type="search" class="srch" dir="auto" placeholder="Search recipes or ingredients" value="${esc(rq)}" aria-label="Search recipes">
   ${chipRow('r', [['', 'All'], ['*fav', '★ Favorites'], ...tags.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-rt="${esc(c)}" aria-pressed="${c === '' ? !rtags.length : rtags.includes(c)}">${esc(n)}</button>`).join(''))}
-  <div class="srow rs"><label for="rsort">Sort by</label><select id="rsort">${[['new', 'Newest'], ['fast', 'Fastest'], ['az', 'A to Z']].map(([v, n]) => `<option value="${v}"${rsort === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+  <div class="srow rs"><label for="rsort">Sort by</label><select id="rsort">${[['new', 'Newest'], ['most', 'Most cooked'], ['fast', 'Fastest'], ['az', 'A to Z']].map(([v, n]) => `<option value="${v}"${rsort === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+  <div class="acts"><button type="button" class="ghost" data-surp="1">🎲 Surprise me</button></div><div id="sp"></div>
   <ul class="list rl" id="rlist"></ul>`;
   rlist();
 }
 function rlist() {
   const T = norm(rq).split(' ').filter(Boolean);
   let rs = prsAll.filter(r => (!rtags.length || rtags.every(t => t === '*fav' ? r.fav : (r.tags || []).includes(t))) && (!T.length || T.every(t => norm([r.title, ...(r.tags || []), r.ingredients].join(' ')).includes(t))));
-  if (rsort === 'fast') rs = [...rs].sort((a, b) => (minsOf(a) || 1e9) - (minsOf(b) || 1e9));
+  if (rsort === 'most') rs = [...rs].sort((a, b) => cookN(b.id) - cookN(a.id) || ((cooked[b.id] || {}).t || 0) - ((cooked[a.id] || {}).t || 0));
+  else if (rsort === 'fast') rs = [...rs].sort((a, b) => (minsOf(a) || 1e9) - (minsOf(b) || 1e9));
   else if (rsort === 'az') rs = [...rs].sort((a, b) => a.title.localeCompare(b.title));
-  document.getElementById('rlist').innerHTML = rs.map(r => `<li><a href="#/r/${r.id}">${thumbHtml(r)}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}${timeLabel(r) ? ' · ' + timeLabel(r) : ''}${(r.tags || []).length ? ' · ' + r.tags.map(esc).join(', ') : ''}</p></div></a><button class="star" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></li>`).join('') || `<li class="empty">${prsAll.length ? 'No recipes match.' : 'No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.'}</li>`;
+  document.getElementById('rlist').innerHTML = rs.map(r => `<li><a href="#/r/${r.id}">${thumbHtml(r)}<div><h2 dir="auto">${esc(r.title)}</h2><p>Serves ${r.servings}${timeLabel(r) ? ' · ' + timeLabel(r) : ''}${cookN(r.id) ? ' · 🍳 ' + cookN(r.id) + '×' : ''}${(r.tags || []).length ? ' · ' + r.tags.map(esc).join(', ') : ''}</p></div></a><button class="star" data-star="${r.id}" aria-pressed="${!!r.fav}" aria-label="Favorite">${r.fav ? '★' : '☆'}</button></li>`).join('') || `<li class="empty">${prsAll.length ? 'No recipes match.' : 'No recipes yet. Create one, or pick a meal in a framework and tap Save as recipe.'}</li>`;
 }
 async function toggleFav(id) {
   const r = await one(id); if (!r) return; r.fav = !r.fav; await put(r);
@@ -886,7 +894,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.6.1</p>`;
+  <p class="sub gap">Framework Kitchen v2.7</p>`;
   alist();
 }
 function alist() {
@@ -1043,6 +1051,27 @@ app.addEventListener('click', async e => {
     const n = { ...r, ...txt(o), alt: txt(r), alk: 'old', h: rhash(o), nt: 0 }; delete n.ah;
     await put(n); location.hash = '#/r/' + id;
   }
+});
+
+// ---- v2.7: cook counter and Surprise me ----
+let cooked = ls('fk-cooked', {}), lastSurp = '';
+const cookN = id => (cooked[id] || {}).n || 0;
+const cookRow = r => { const n = cookN(r.id), t = (cooked[r.id] || {}).t; return `<div class="ck"><span>${n ? `Cooked <b>${n}×</b>${t ? ' · last ' + esc(new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) : ''}` : 'Not cooked yet'}</span>${n ? '<button type="button" class="ghost un" data-ck="-1" aria-label="Take one off">Undo</button>' : ''}<button type="button" class="ghost" data-ck="1">🍳 I cooked this</button></div>`; };
+function surpPick() {
+  const box = document.getElementById('sp'); if (!box) return;
+  const L = [...document.querySelectorAll('#fl li a, #rlist li a')];
+  if (!L.length) { box.innerHTML = '<p class="sub">Nothing matches the filters.</p>'; return; }
+  let a; for (let k = 0; k < 8; k++) { a = L[Math.random() * L.length | 0]; if (L.length < 2 || a.getAttribute('href') !== lastSurp) break; }
+  lastSurp = a.getAttribute('href'); const t = a.querySelector('h2'), p = a.querySelector('p');
+  box.innerHTML = `<section class="today upd" aria-live="polite"><h2 dir="auto">🎲 ${esc(t ? t.textContent : '')}</h2><p class="sub" dir="auto">${esc(p ? p.textContent : '')}</p><div class="shr"><a class="btn" href="${esc(lastSurp)}">Open</a><button type="button" class="ghost nm" data-surp="1">Another one</button><button type="button" class="ghost nm" data-surpx="1">Close</button></div></section>`;
+}
+app.addEventListener('click', e => {
+  if (e.target.closest('[data-surp]')) surpPick();
+  if (e.target.closest('[data-surpx]')) { const b = document.getElementById('sp'); if (b) b.innerHTML = ''; }
+  const b = e.target.closest('[data-ck]'); if (!b || !rv) return;
+  const id = rv.id, d = +b.dataset.ck, n = Math.max(0, cookN(id) + d);
+  if (n) cooked[id] = { n, t: d > 0 ? Date.now() : (cooked[id] || {}).t || 0 }; else delete cooked[id];
+  sset('fk-cooked', cooked); const el = document.querySelector('.ck'); if (el) el.outerHTML = cookRow(rv);
 });
 
 function route() {
