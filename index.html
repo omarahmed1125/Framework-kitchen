@@ -94,8 +94,8 @@ label.ghost{cursor:pointer}
 #pbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));margin-top:16px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--ac);color:var(--ink);border:0;border-radius:14px;padding:14px 16px;min-height:52px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .bk{background:none;border:0;font:inherit}
-#rf label{display:block;margin:0 0 16px;color:var(--mu);font-size:14px}
-#rf input:not([type=file]),#rf textarea{display:block;width:100%;margin-top:6px;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font:inherit}
+#rf label,#fe label{display:block;margin:0 0 16px;color:var(--mu);font-size:14px}
+#rf input:not([type=file]),#rf textarea,#fe input:not([type=file]),#fe textarea{display:block;width:100%;margin-top:6px;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font:inherit}
 #rf input[type=file]{display:block;margin-top:6px;color:var(--tx)}
 #app>*{animation:rise .3s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -194,6 +194,19 @@ nav a[aria-current] span{filter:none;opacity:1}
 .cook .ghost{margin:0;font-size:15px;padding:0 16px;border-radius:999px;color:var(--ac);border-color:var(--ac)}
 .cook .un{color:var(--mu);border-color:var(--ln)}
 #app>.cook{animation:none}
+.how{margin:0 0 22px}.how .steps{margin:10px 0 8px}
+.tip{color:var(--mu);font-size:15px;margin:8px 0 2px}
+.fslot{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+#fe .fslot label{margin:0 0 4px}
+.fslot .srch{margin:8px 0 6px}
+.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.ghost[disabled]{opacity:.4;cursor:default}
+.sres{margin:0 0 8px}
+.pills span.mine{background:var(--ac);color:var(--ink);border-color:var(--ac);font-weight:600}
+#app.still>*{animation:none}
+.fwl a{padding-inline-end:56px}
+.xd{margin-inline-start:auto;padding:10px 12px;font-size:18px;line-height:1;opacity:.7}
+.row small + .xd{margin-inline-start:8px}
 .add{flex-wrap:wrap}.ires{flex:1 1 100%}
 .rs{border-bottom:0;padding:8px 0}
 </style>
@@ -219,7 +232,12 @@ const parse = o => {
   const base = ns[0] + ns.slice(1).map(x => ' & ' + x.toLowerCase()).join('');
   return { ids, l: t[0] === '=' ? t.slice(1) : t[0] === '+' ? base + ' ' + t.slice(1) : t ? cap(t + ' ' + base.toLowerCase()) : base };
 };
-const D = K.frameworks.map(f => ({ ...f, slots: f.slots.map(([name, c, o]) => { const options = [], map = {}, recs = []; o.split(',').forEach(x => { if (x[0] === '@') return recs.push(x.slice(1)); const p = parse(x); options.push(p.l); map[p.l] = p.ids; }); return { name, c, options, map, recs }; }) }));
+let cfw = ls('fk-fw', []);
+const saveFw = () => { try { localStorage.setItem('fk-fw', JSON.stringify(cfw)); return true; } catch (e) { return false; } };
+const mkFw = f => ({ ...f, slots: f.slots.map(([name, c, o]) => { const options = [], map = {}, recs = []; o.split(',').forEach(x => { if (x[0] === '@') return recs.push(x.slice(1)); try { const p = parse(x); if (!map[p.l]) options.push(p.l); map[p.l] = p.ids; } catch (e) {} }); return { name, c, options, map, recs }; }) });
+const D = [];
+const buildD = () => { D.length = 0; K.frameworks.forEach(f => D.push(mkFw(f))); cfw.forEach(f => { try { D.push({ ...mkFw(f), mine: true }); } catch (e) {} }); };
+buildD();
 const byName = n => (Object.values(ING).find(x => x.n === n) || {}).id;
 const idsOf = (s, l) => s.map[l] || [byName(l)];
 // Extra options for a slot: ingredients added there, plus every custom ingredient of the slot's category.
@@ -241,10 +259,10 @@ async function detail(f) {
   try { rlib = Object.fromEntries((await all()).map(x => [x.id, x])); } catch (e) { rlib = {}; }
   if (cur !== f) return;
   if (preload) { f.slots.forEach((s, i) => { const o = s.options.concat(mine(i)).filter(x => owned(idsOf(s, x))); if (o.length) pick[i] = o; const r = recIds(f, i, rlib).filter(id => recFull(rlib[id], rlib)); if (r.length) rpick[i] = r; }); preload = false; } document.title = f.name + ' · Framework Kitchen';
-  app.innerHTML = `<a class="back" href="#/">‹ All frameworks</a>${heroHtml({ id: f.img }, 'fw')}
-  <h1>${esc(f.name)}</h1><p class="sub">${esc(f.blurb)}</p>
+  app.innerHTML = `<a class="back" href="#/">‹ All frameworks</a>${heroHtml({ id: f.img, photo: f.photo }, 'fw')}
+  <div class="ttl"><h1>${esc(f.name)}</h1><button class="star big" data-fstar="${f.id}" aria-pressed="${isFwFav(f.id)}" aria-label="Favorite">${isFwFav(f.id) ? '★' : '☆'}</button></div><p class="sub">${esc(f.blurb)}</p>${howBox(f)}
   <section class="meal" aria-live="polite"><h2>Your meal</h2><p id="meal" dir="auto"></p><div id="mrec" class="mrec"></div><button id="shuf">Shuffle</button><button id="save2r" class="ghost">Save as recipe</button></section>
-  <div id="slots"></div>`;
+  <div id="slots"></div>${fwActs(f)}`;
   slots();
 }
 
@@ -304,9 +322,7 @@ app.onclick = e => {
     const i = b.dataset.i, o = b.dataset.o, id = byName(o);
     if (id && ING[id].custom) {
       if (!confirm(`Remove “${o}” from every framework and your pantry?`)) return;
-      customs = customs.filter(x => x.id !== id); delete ING[id]; saveIng();
-      Object.values(extras).forEach(m => Object.keys(m).forEach(k => m[k] = m[k].filter(x => x !== id))); save();
-      have = have.filter(h => h !== id); sset('fk-have2', have); always = always.filter(h => h !== id); sset('fk-always', always);
+      delIng(id); cur = D.find(x => x.id === cur.id) || cur;
     } else if (id) { extras[cur.id][i] = extras[cur.id][i].filter(x => x !== id); save(); }
     pick[i] = (pick[i] || []).filter(v => v !== o); return slots();
   }
@@ -332,7 +348,7 @@ app.onsubmit = e => { e.preventDefault(); if (!cur || !e.target.classList.contai
 const db = new Promise((ok, no) => { const r = indexedDB.open('fk', 1); r.onupgradeneeded = () => r.result.createObjectStore('recipes', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const tx = (m, f) => db.then(d => new Promise((ok, no) => { const q = f(d.transaction('recipes', m).objectStore('recipes')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
 const all = () => tx('readonly', s => s.getAll()), one = id => tx('readonly', s => s.get(id)), put = r => tx('readwrite', s => s.put(r)), del = id => tx('readwrite', s => s.delete(id));
-const shrink = file => new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL('image/jpeg', .8)); }; im.src = URL.createObjectURL(file); });
+const shrink = (file, max = 800, q = .8) => new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL('image/jpeg', q)); }; im.src = URL.createObjectURL(file); });
 const fmt = n => String(Math.round(n * 100) / 100);
 const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
 const NUM = '\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?';
@@ -437,21 +453,21 @@ async function pantry() {
   app.innerHTML = `<h1>Pantry</h1><p class="sub">Tick what you have. Search by name or category. <a href="#/settings">${always.length} always-available ingredients</a> are counted automatically.</p><a class="btn" href="#/subs">🔄 Substitutions</a>
   <div id="pk"></div>
   <input id="pq" type="search" class="srch" dir="auto" placeholder="Search: egg, protein, بيض…" value="${esc(pq)}" autocomplete="off" aria-label="Search ingredients">
-  <div class="cats">${[['', 'All'], ...K.categories].map(([c, n]) => `<button class="cat" data-pc="${c}" aria-pressed="${pcat === c}">${n}</button>`).join('')}</div>
+  <div class="cats">${[['', 'All'], ...K.categories, ...(customs.length ? [['*mine', 'Mine']] : [])].map(([c, n]) => `<button class="cat" data-pc="${c}" aria-pressed="${pcat === c}">${n}</button>`).join('')}</div>
   <div id="pl"></div><div id="pbar"></div>`;
   plist();
 }
 
 function plist() {
   const cn = Object.fromEntries(K.categories), T = norm(pq).split(' ').filter(Boolean), q = T.length, hay = x => norm([x.n, ...x.a, cn[x.c] || ''].join(' '));
-  const items = Object.values(ING).filter(x => !always.includes(x.id) && (!pcat || x.c === pcat) && (!q || T.every(t => hay(x).includes(t)))).sort((a, b) => a.n.localeCompare(b.n));
+  const items = Object.values(ING).filter(x => !always.includes(x.id) && (!pcat || (pcat === '*mine' ? x.custom : x.c === pcat)) && (!q || T.every(t => hay(x).includes(t)))).sort((a, b) => a.n.localeCompare(b.n));
   const nq = norm(pq), exact = Object.values(ING).some(x => norm(x.n) === nq || x.a.some(a => norm(a) === nq));
   const hv = have.filter(id => ING[id]);
   document.getElementById('pk').innerHTML = `<h2>In my kitchen<span class="n">${hv.length}</span></h2>` + (hv.length
     ? `<div class="kit">${hv.map(id => `<button class="chip" data-h="${id}" dir="auto">${esc(ING[id].n)} <span aria-hidden="true">×</span></button>`).join('')}</div><button class="ghost nm" data-hclear="1">Clear all</button>`
     : '<p class="sub">Nothing ticked yet.</p>');
   const row = x => { const al = q && !T.every(t => norm(x.n).includes(t)) ? (x.a.find(a => T.every(t => norm(a).includes(t))) || x.a.find(a => T.some(t => norm(a).includes(t)))) : '';
-    return `<button class="row" data-h="${x.id}" aria-pressed="${have.includes(x.id)}"><span class="ck"></span><span dir="auto">${esc(x.n)}</span>${al ? `<small dir="auto">${esc(al)}</small>` : ''}</button>`; };
+    return `<button class="row" data-h="${x.id}" aria-pressed="${have.includes(x.id)}"><span class="ck"></span><span dir="auto">${esc(x.n)}</span>${al ? `<small dir="auto">${esc(al)}</small>` : ''}${x.custom ? `<span class="xd" role="button" data-hdel="${x.id}" aria-label="Delete ${esc(x.n)}">×</span>` : ''}</button>`; };
   const add = q && !exact ? `<form id="padd" class="padd"><p>${items.length ? 'Not in the list?' : 'No match.'} Add “${esc(pq.trim())}” as a new ingredient:</p><select name="c" aria-label="Category">${K.categories.map(([c, n]) => `<option value="${c}"${c === (pcat || 'other') ? ' selected' : ''}>${n}</option>`).join('')}</select><button class="btn">Add to pantry</button></form>` : '';
   document.getElementById('pl').innerHTML = K.categories.map(([cid, name]) => { const it = items.filter(x => x.c === cid);
     return it.length ? `<section class="pg" style="--c:${CC[cid] || CC.other}"><h2><i></i>${name}<span class="n">${it.length}</span></h2>${it.map(row).join('')}</section>` : ''; }).join('') + add;
@@ -490,7 +506,7 @@ async function planner() {
 
 async function exportAll() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', v: 2, recipes: await all(), ing: customs, extras, recx, have, always, plan, cooked })], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'framework-kitchen', v: 2, recipes: await all(), ing: customs, extras, recx, have, always, plan, cooked, fw: cfw, fwfav })], { type: 'application/json' }));
   a.download = 'framework-kitchen-backup.json'; a.click();
 }
 async function importAll(file) {
@@ -502,6 +518,8 @@ async function importAll(file) {
       extras = d.extras || extras; if (d.recx) { recx = d.recx; sset('fk-recx', recx); } have = d.have || have; if (Array.isArray(d.always)) always = d.always; saveIng(); save(); sset('fk-have2', have); sset('fk-always', always);
     }
     plan = d.plan || plan; sset('fk-plan', plan); if (d.cooked) { cooked = d.cooked; sset('fk-cooked', cooked); }
+    if (Array.isArray(d.fw)) { cfw = [...cfw.filter(x => !d.fw.some(y => y.id === x.id)), ...d.fw.filter(x => x && x.id && Array.isArray(x.slots))]; saveFw(); buildD(); }
+    if (Array.isArray(d.fwfav)) { fwfav = [...new Set([...fwfav, ...d.fwfav.map(String)])]; sset('fk-fwfav', fwfav); }
     alert('Backup restored.'); recipes();
   } catch (e) { alert('That file is not a Framework Kitchen backup.'); }
 }
@@ -509,7 +527,7 @@ async function importAll(file) {
 app.addEventListener('click', async e => {
   const t = e.target;
   if (t.closest('a[data-pre]')) preload = true;
-  const hb = t.closest('[data-h]'); if (hb) { const id = hb.dataset.h; have = have.includes(id) ? have.filter(h => h !== id) : [...have, id]; sset('fk-have2', have); plist(); }
+  const hb = t.closest('[data-h]'); if (hb && !t.closest('[data-hdel]')) { const id = hb.dataset.h; have = have.includes(id) ? have.filter(h => h !== id) : [...have, id]; sset('fk-have2', have); plist(); }
   if (t.dataset.hclear) { have = []; sset('fk-have2', have); plist(); }
   if (t.dataset.pc !== undefined) { pcat = t.dataset.pc; document.querySelectorAll('.cat').forEach(c => c.setAttribute('aria-pressed', c.dataset.pc === pcat)); plist(); }
   const pr = t.closest('[data-pres]'); if (pr) { pres = pr.dataset.pres === '1'; pantry(); }
@@ -574,17 +592,17 @@ const entry = (e, sv) => e.k === 'n' ? `<span class="pn" dir="auto"><b>${e.m}</b
 function home() {
   cur = null; document.title = 'Framework Kitchen';
   const tg = [...new Set(D.flatMap(f => (f.tags || '').split(',').filter(Boolean)))].sort();
-  app.innerHTML = `<h1>Framework Kitchen</h1><p class="sub">Learn the formula, then cook with what you have.</p>${todayCard()}
+  app.innerHTML = `<h1>Framework Kitchen</h1><p class="sub">Learn the formula, then cook with what you have.</p><a class="btn" href="#/fw/new">New framework</a><label class="ghost">Import framework<input type="file" id="irf" accept=".json,.txt,application/json,text/plain" hidden></label>${todayCard()}
   <input id="fq" type="search" class="srch" dir="auto" placeholder="Search frameworks or ingredients" value="${esc(fq)}" aria-label="Search frameworks">
-  ${chipRow('f', [['', 'All'], ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${c === '' ? !ftags.length : ftags.includes(c)}">${esc(n)}</button>`).join(''))}
+  ${chipRow('f', [['', 'All'], ['*fav', '★ Favorites'], ...(D.some(f => f.mine) ? [['*mine', 'Mine']] : []), ...tg.map(t => [t, t])].map(([c, n]) => `<button class="cat" data-ft="${esc(c)}" aria-pressed="${c === '' ? !ftags.length : ftags.includes(c)}">${esc(n)}</button>`).join(''))}
   <div class="acts"><button type="button" class="ghost" data-surp="1">🎲 Surprise me</button></div><div id="sp"></div>
   <ul class="list fwl" id="fl"></ul>`;
   flist();
 }
 function flist() {
   const T = norm(fq).split(' ').filter(Boolean);
-  const fs = D.filter(f => (!ftags.length || ftags.every(t => (f.tags || '').split(',').includes(t))) && (!T.length || T.every(t => norm([f.name, f.blurb, f.tags || '', ...f.slots.map(s => s.name), ...f.slots.flatMap(s => s.options)].join(' ')).includes(t))));
-  document.getElementById('fl').innerHTML = fs.map(f => `<li><a href="#/${f.id}">${thumbHtml({ id: f.img })}<div><h2>${esc(f.name)}</h2><div class="pills">${f.slots.map(s => `<span>${esc(s.name)}</span>`).join('')}</div><p>${esc(f.blurb)}</p></div></a></li>`).join('') || '<li class="empty">No frameworks match.</li>';
+  const fs = D.filter(f => (!ftags.length || ftags.every(t => t === '*fav' ? isFwFav(f.id) : t === '*mine' ? f.mine : (f.tags || '').split(',').includes(t))) && (!T.length || T.every(t => norm([f.name, f.blurb, f.tags || '', ...f.slots.map(s => s.name), ...f.slots.flatMap(s => s.options)].join(' ')).includes(t))));
+  document.getElementById('fl').innerHTML = fs.map(f => `<li><a href="#/${f.id}">${thumbHtml({ id: f.img, photo: f.photo })}<div><h2>${esc(f.name)}</h2><div class="pills">${f.mine ? '<span class="mine">Mine</span>' : ''}${f.slots.map(s => `<span>${esc(s.name)}</span>`).join('')}</div><p>${esc(f.blurb)}</p></div></a><button class="star" data-fstar="${f.id}" aria-pressed="${isFwFav(f.id)}" aria-label="Favorite">${isFwFav(f.id) ? '★' : '☆'}</button></li>`).join('') || '<li class="empty">No frameworks match.</li>';
 }
 
 async function recipes() {
@@ -772,6 +790,7 @@ async function shareRecipe(kind) {
 }
 async function importView(p) { let d = null; try { d = await unpack(p); } catch (e) {} showImport(d); }
 function showImport(d) {
+  if (d && d.kind === 'fw') return showImportFw(d);
   cur = null; const ok = d && d.app === 'framework-kitchen' && Array.isArray(d.recipes) && d.recipes.length;
   if (!ok) { app.innerHTML = '<h1>Import</h1><p class="sub">This link or file is not a Framework Kitchen recipe.</p><a class="btn" href="#/recipes">Back to recipes</a>'; return; }
   pend = d; const root = d.recipes.find(x => x.id === d.root) || d.recipes[0], n = d.recipes.length - 1;
@@ -781,7 +800,7 @@ async function importBundle(d) {
   const ex = Object.fromEntries((await all()).map(x => [x.id, x])), idm = {}, skip = new Set(); let n = 0;
   d.recipes.forEach(r => { const e = ex[r.id]; if (e && e.title === r.title && e.ingredients === r.ingredients && e.steps === r.steps) { idm[r.id] = r.id; skip.add(r.id); } else idm[r.id] = e ? 'r' + Date.now() + (n++) : String(r.id).replace(/[^\w-]/g, ''); });
   for (const r of d.recipes) if (!skip.has(r.id)) await put({ id: idm[r.id], at: Date.now() + n++, title: String(r.title || 'Recipe').slice(0, 120), servings: Math.max(0.5, +r.servings || 1), ingredients: String(r.ingredients || '').replace(/^@(\S+)/gm, (m, i) => '@' + (idm[i] || i)), steps: String(r.steps || ''), notes: String(r.notes || ''), tags: (Array.isArray(r.tags) ? r.tags : []).map(t => String(t).toLowerCase().slice(0, 30)).slice(0, 12), fav: false, ...(+r.mins > 0 ? { mins: Math.min(Math.round(+r.mins), 2880) } : {}), video: cleanUrl(String(r.video || '')), photo: /^data:image\//.test(r.photo || '') ? r.photo : '' });
-  return idm[d.root || d.recipes[0].id];
+  lastIdm = idm; return idm[d.root || d.recipes[0].id];
 }
 app.addEventListener('click', async e => {
   const t = e.target, sh = t.closest('[data-sh]'), nb = t.closest('[data-nest]');
@@ -894,7 +913,7 @@ function settingsView() {
   <button class="ghost nm" data-areset="1">Reset to the default list</button>
   <h2 class="gap">Backup</h2><p class="sub">Save everything to a file, or restore it on another phone.</p>
   <button class="ghost nm" id="exp">Export backup</button><label class="ghost">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  <p class="sub gap">Framework Kitchen v2.7.1</p>`;
+  <p class="sub gap">Framework Kitchen v2.10</p>`;
   alist();
 }
 function alist() {
@@ -1053,6 +1072,10 @@ app.addEventListener('click', async e => {
   }
 });
 
+// ---- v2.8: "How it works" box on framework pages (open by default; the choice is remembered) ----
+const howBox = f => f.how && f.how.length ? `<details class="paste how"${ls('fk-how', true) ? ' open' : ''}><summary>How it works</summary><ol class="steps">${f.how.map(x => `<li dir="auto">${esc(x)}</li>`).join('')}</ol>${f.tip ? `<p class="tip" dir="auto">💡 ${esc(f.tip)}</p>` : ''}</details>` : '';
+app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('how')) sset('fk-how', e.target.open); }, true);
+
 // ---- v2.7: cook counter and Surprise me ----
 let cooked = ls('fk-cooked', {}), lastSurp = '';
 const cookN = id => (cooked[id] || {}).n || 0;
@@ -1074,13 +1097,206 @@ app.addEventListener('click', e => {
   sset('fk-cooked', cooked); const el = document.querySelector('.cook'); if (el) el.outerHTML = cookRow(rv);
 });
 
+// ---- v2.9: custom frameworks (create, copy, edit, share) ----
+let fwEd = null, fwPick = false, edRecipes = [], lastIdm = {};
+const validOpt = x => x[0] === '@' ? /^@[\w-]+$/.test(x) : /^[\w-]+(\+[\w-]+)*(\|[^|]*)?$/.test(x) && x.split('|')[0].split('+').every(i => ING[i]);
+const fwShare = () => `<details class="paste"><summary>Share this framework</summary><div class="shr"><button type="button" class="ghost nm" data-fsh="link">Share a link</button>${isMobile ? '<button type="button" class="ghost nm" data-fsh="file">Share a file</button><button type="button" class="ghost nm" data-fsh="save">Save a file to my phone</button>' : '<button type="button" class="ghost nm" data-fsh="save">Save a file</button>'}</div><p class="more" id="shmsg"></p></details>`;
+const fwActs = f => f.mine ? `<div class="acts"><a class="btn" href="#/fw/${f.id}/edit">Edit framework</a><a class="ghost" href="#/fw/${f.id}/copy">Make a copy</a></div>${fwShare()}` : `<div class="acts"><a class="ghost" href="#/fw/${f.id}/copy">Make my own copy</a></div>`;
+
+async function fwEditor(id, mode) {
+  cur = null; fwPick = false; edRecipes = await all().catch(() => []);
+  let b;
+  if (id === 'new') b = { id: null, name: '', blurb: '', tags: '', how: [], tip: '', img: '', photo: '', slots: [['', '', '']] };
+  else if (mode === 'edit') { b = cfw.find(x => x.id === id); if (!b) { location.hash = '#/'; return; } }
+  else { const f = K.frameworks.find(x => x.id === id) || cfw.find(x => x.id === id); if (!f) { location.hash = '#/'; return; } b = { ...f, id: null, name: f.name + ' (mine)' }; }
+  fwEd = { id: b.id, name: b.name || '', blurb: b.blurb || '', tags: b.tags || '', how: (b.how || []).join('\n'), tip: b.tip || '', img: b.img || '', photo: b.photo || '', slots: b.slots.map(([name, c, o]) => ({ name, c: c === 'other' && !o ? '' : c, opts: o.split(',').filter(x => x && validOpt(x)) })) };
+  document.title = (fwEd.id ? 'Edit framework' : 'New framework') + ' · Framework Kitchen';
+  fwRender();
+}
+function fwRender(focus) {
+  const e = fwEd, known = [...new Set(D.flatMap(f => (f.tags || '').split(',').filter(Boolean)))].sort(), on = parseTags(e.tags), back = e.id ? '#/' + e.id : '#/';
+  const lbl = o => { if (o[0] === '@') { const r = edRecipes.find(x => x.id === o.slice(1)); return '📖 ' + (r ? r.title : o.slice(1)); } try { return parse(o).l; } catch (x) { return o; } };
+  const y = window.scrollY; app.classList.add('still');
+  app.innerHTML = `<a class="back" href="${back}">‹ ${e.id ? 'Back' : 'All frameworks'}</a><h1>${e.id ? 'Edit framework' : 'New framework'}</h1><p class="sub">A framework is a formula: slots like Base or Sauce, each with options you can mix and match.</p>
+  <div id="fe">
+  <label>Name<input data-fw="name" dir="auto" maxlength="60" value="${esc(e.name)}" placeholder="for example Rice bowl"></label>
+  <label>Short description (optional)<input data-fw="blurb" dir="auto" maxlength="300" value="${esc(e.blurb)}"></label>
+  <label>Tags (comma separated, optional)<input data-fw="tags" dir="auto" value="${esc(e.tags)}" placeholder="quick, dinner"></label><div class="cats tgs">${known.map(t => `<button type="button" class="cat" data-ftg="${esc(t)}" aria-pressed="${on.includes(t)}">${esc(t)}</button>`).join('')}</div>
+  <h2 class="gap">Slots</h2>
+  ${e.slots.map((s, i) => `<section class="fslot"><label>Slot name<input data-sn="${i}" dir="auto" maxlength="40" value="${esc(s.name)}" placeholder="for example Protein"></label>
+    <div class="kit">${s.opts.map((o, j) => `<button type="button" class="chip" data-srm="${i}.${j}" aria-label="Remove ${esc(lbl(o))}" dir="auto">${esc(lbl(o))} <span aria-hidden="true">×</span></button>`).join('') || '<p class="more">No options yet.</p>'}</div>
+    <input class="srch" data-sq="${i}" dir="auto" placeholder="Add an option: search ingredients or recipes" autocomplete="off" aria-label="Add an option to ${esc(s.name || 'this slot')}"><div class="sres" data-sres="${i}"></div>
+    <div class="shr"><button type="button" class="ghost nm sm" data-sup="${i}"${i ? '' : ' disabled'}>↑ Up</button><button type="button" class="ghost nm sm" data-sdn="${i}"${i < e.slots.length - 1 ? '' : ' disabled'}>↓ Down</button><button type="button" class="ghost nm sm" data-sdel="${i}">Remove slot</button></div></section>`).join('')}
+  <button type="button" class="ghost nm" data-sadd="1">＋ Add a slot</button>
+  <h2 class="gap">Cover picture (optional)</h2>
+  ${heroHtml({ id: e.img, photo: e.photo }, 'fw')}
+  <input type="file" id="fphoto" accept="image/*" hidden>
+  <div class="acts"><button type="button" class="ghost" data-fup="1">Upload a photo</button><button type="button" class="ghost" data-fpick="1">Use a recipe's picture</button>${e.img || e.photo ? '<button type="button" class="ghost" data-fclear="1">Remove picture</button>' : ''}</div>
+  ${fwPick ? '<input class="srch" data-fpq="1" dir="auto" placeholder="Search recipes with a picture" autocomplete="off"><div class="sres" id="fpres"></div>' : ''}
+  <h2 class="gap">How it works (optional)</h2>
+  <label>Steps, one per line<textarea data-fw="how" rows="5" dir="auto">${esc(e.how)}</textarea></label>
+  <label>Tip<input data-fw="tip" dir="auto" maxlength="300" value="${esc(e.tip)}"></label>
+  <div class="acts"><button type="button" class="btn" data-fsave="1">Save framework</button><a class="ghost" href="${back}">Cancel</a>${e.id ? '<button type="button" class="ghost" data-fdel="1">Delete framework</button>' : ''}</div></div>`;
+  window.scrollTo(0, y); if (fwPick) fwPickFill(document.querySelector('[data-fpq]'));
+  if (focus) { const el = document.querySelector(focus); if (el) el.focus(); }
+}
+function fwFill(i) {
+  const box = document.querySelector(`[data-sres="${i}"]`), inp = document.querySelector(`[data-sq="${i}"]`); if (!box || !inp) return;
+  const s = fwEd.slots[i], q = inp.value.trim(), T = norm(q).split(' ').filter(Boolean), cn = Object.fromEntries(K.categories);
+  if (!T.length) { box.innerHTML = ''; return; }
+  const hits = Object.values(ING).filter(x => !s.opts.includes(x.id) && T.every(t => norm([x.n, ...x.a].join(' ')).includes(t))).sort((a, b) => (b.c === s.c) - (a.c === s.c) || a.n.localeCompare(b.n));
+  const rec = edRecipes.filter(r => !s.opts.includes('@' + r.id) && T.every(t => norm(r.title).includes(t))).slice(0, 3);
+  const exact = Object.values(ING).some(x => norm(x.n) === norm(q) || x.a.some(a => norm(a) === norm(q)));
+  box.innerHTML = hits.slice(0, 5).map(x => `<button type="button" class="pr" data-fadd="${i}:${x.id}"><span dir="auto">${esc(x.n)}</span><small>${esc(cn[x.c] || '')} · add</small></button>`).join('') + rec.map(r => `<button type="button" class="pr" data-fadd="${i}:@${esc(r.id)}"><span dir="auto">📖 ${esc(r.title)}</span><small>recipe · add</small></button>`).join('') + (hits.length > 5 ? `<p class="more">${hits.length - 5} more. Keep typing to narrow it down.</p>` : '') + (!exact ? `<button type="button" class="pr note" data-fnew="${i}"><span dir="auto">Add “${esc(q)}” as a new ingredient</span></button>` : '') || '<p class="more">No matches.</p>';
+}
+function fwPickFill(inp) {
+  const box = document.getElementById('fpres'); if (!box || !inp) return; const T = norm(inp.value).split(' ').filter(Boolean);
+  const rs = (K.recipes || []).filter(r => IMG[r.id] && T.every(t => norm(r.title).includes(t))).slice(0, 8);
+  box.innerHTML = rs.map(r => `<button type="button" class="pr" data-fpset="${esc(r.id)}"><span dir="auto">${esc(r.title)}</span></button>`).join('') || '<p class="more">No recipe pictures match.</p>';
+}
+const fwAdd = (i, o) => { const s = fwEd.slots[i]; if (!s.opts.includes(o)) { s.opts.push(o); if (!s.c && o[0] !== '@' && ING[o]) s.c = ING[o].c; } fwRender(`[data-sq="${i}"]`); };
+function fwNew(i) {
+  const v = (document.querySelector(`[data-sq="${i}"]`).value || '').trim(); if (!v) return;
+  let ing = Object.values(ING).find(x => norm(x.n) === norm(v) || x.a.some(a => norm(a) === norm(v)));
+  if (!ing) { ing = { id: 'u' + Date.now(), n: cap(v), c: fwEd.slots[i].c || 'other', a: [], custom: 1 }; ING[ing.id] = ing; customs.push(ing); saveIng(); }
+  fwAdd(i, ing.id);
+}
+function fwSave() {
+  const e = fwEd, name = e.name.trim(); if (!name) { alert('Give the framework a name.'); return; }
+  const slots = e.slots.filter(s => s.opts.length).map((s, i) => [s.name.trim() || 'Slot ' + (i + 1), s.c || 'other', s.opts.join(',')]);
+  if (!slots.length) { alert('Add at least one slot with an option in it.'); return; }
+  const def = { id: e.id || 'my-' + Date.now().toString(36), name: name.slice(0, 60), blurb: e.blurb.trim().slice(0, 300), tags: parseTags(e.tags).join(','), how: e.how.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10), tip: e.tip.trim().slice(0, 300), img: e.img || '', photo: e.photo || '', slots };
+  const prev = cfw, old = cfw.find(x => x.id === def.id);
+  cfw = old ? cfw.map(x => x.id === def.id ? def : x) : [...cfw, def];
+  if (!saveFw()) { cfw = prev; alert('There is not enough space on this device to save this framework. Try removing the picture.'); return; }
+  if (old && JSON.stringify(old.slots.map(x => x[0])) !== JSON.stringify(slots.map(x => x[0]))) { delete extras[def.id]; save(); delete recx[def.id]; sset('fk-recx', recx); }
+  buildD(); location.hash = '#/' + def.id;
+}
+function fwDelete() {
+  const id = fwEd.id; if (!id || !confirm('Delete this framework? Your recipes and pantry are not affected.')) return;
+  cfw = cfw.filter(x => x.id !== id); saveFw(); delete extras[id]; save(); delete recx[id]; sset('fk-recx', recx);
+  Object.keys(plan).forEach(d => { plan[d] = plan[d].filter(x => !(x.k === 'f' && x.id === id)); }); sset('fk-plan', plan);
+  fwfav = fwfav.filter(x => x !== id); sset('fk-fwfav', fwfav); buildD(); location.hash = '#/';
+}
+app.addEventListener('input', e => {
+  const t = e.target; if (!fwEd || !document.getElementById('fe')) return;
+  if (t.dataset.fw) { fwEd[t.dataset.fw] = t.value; if (t.dataset.fw === 'tags') { const on = parseTags(fwEd.tags); document.querySelectorAll('[data-ftg]').forEach(b => b.setAttribute('aria-pressed', on.includes(b.dataset.ftg))); } }
+  if (t.dataset.sn !== undefined) fwEd.slots[+t.dataset.sn].name = t.value;
+  if (t.dataset.sq !== undefined) fwFill(+t.dataset.sq);
+  if (t.dataset.fpq !== undefined) fwPickFill(t);
+});
+app.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !fwEd || e.target.dataset.sq === undefined) return;
+  e.preventDefault(); const i = +e.target.dataset.sq, first = document.querySelector(`[data-sres="${i}"] [data-fadd]`);
+  if (first) first.click(); else fwNew(i);
+});
+app.addEventListener('change', async e => {
+  if (e.target.id !== 'fphoto' || !e.target.files[0] || !fwEd) return;
+  fwEd.photo = await shrink(e.target.files[0], 640, .72); fwEd.img = ''; fwPick = false; fwRender();
+});
+app.addEventListener('click', e => {
+  const ed = fwEd && document.getElementById('fe'), g = x => e.target.closest(x); let b;
+  if (ed) {
+    if ((b = g('[data-srm]'))) { const [i, j] = b.dataset.srm.split('.'); fwEd.slots[+i].opts.splice(+j, 1); return fwRender(); }
+    if ((b = g('[data-fadd]'))) { const k = b.dataset.fadd, p = k.indexOf(':'); return fwAdd(+k.slice(0, p), k.slice(p + 1)); }
+    if ((b = g('[data-fnew]'))) return fwNew(+b.dataset.fnew);
+    if (g('[data-sadd]')) { fwEd.slots.push({ name: '', c: '', opts: [] }); return fwRender(`[data-sn="${fwEd.slots.length - 1}"]`); }
+    if ((b = g('[data-sdel]'))) { const i = +b.dataset.sdel; if (fwEd.slots[i].opts.length && !confirm('Remove this slot and its options?')) return; fwEd.slots.splice(i, 1); return fwRender(); }
+    if ((b = g('[data-sup]'))) { const i = +b.dataset.sup; if (i > 0) { [fwEd.slots[i - 1], fwEd.slots[i]] = [fwEd.slots[i], fwEd.slots[i - 1]]; fwRender(); } return; }
+    if ((b = g('[data-sdn]'))) { const i = +b.dataset.sdn; if (i < fwEd.slots.length - 1) { [fwEd.slots[i + 1], fwEd.slots[i]] = [fwEd.slots[i], fwEd.slots[i + 1]]; fwRender(); } return; }
+    if ((b = g('[data-ftg]'))) { const a = parseTags(fwEd.tags), x = b.dataset.ftg; fwEd.tags = (a.includes(x) ? a.filter(y => y !== x) : [...a, x]).join(', '); const inp = document.querySelector('[data-fw="tags"]'); if (inp) inp.value = fwEd.tags; b.setAttribute('aria-pressed', !a.includes(x)); return; }
+    if (g('[data-fup]')) return document.getElementById('fphoto').click();
+    if (g('[data-fpick]')) { fwPick = true; return fwRender('[data-fpq]'); }
+    if ((b = g('[data-fpset]'))) { fwEd.img = b.dataset.fpset; fwEd.photo = ''; fwPick = false; return fwRender(); }
+    if (g('[data-fclear]')) { fwEd.img = ''; fwEd.photo = ''; fwPick = false; return fwRender(); }
+    if (g('[data-fsave]')) return fwSave();
+    if (g('[data-fdel]')) return fwDelete();
+  }
+  if ((b = g('[data-fsh]'))) shareFw(b.dataset.fsh);
+  if (g('[data-doimpfw]') && pend) importFw(pend);
+});
+
+async function fwBundle(f, forLink) {
+  const ids = new Set(), rec = new Set(); f.slots.forEach(([n, c, o]) => o.split(',').forEach(x => { if (!x) return; if (x[0] === '@') rec.add(x.slice(1)); else x.split('|')[0].split('+').forEach(i => ids.add(i)); }));
+  const map = Object.fromEntries((await all()).map(x => [x.id, x])), out = {};
+  [...rec].filter(id => !isBuilt(id) && map[id]).forEach(id => bundleOf(map[id], map).forEach(r => { out[r.id] = r; }));
+  const { mine, ...fw } = f;
+  return { app: 'framework-kitchen', kind: 'fw', fw: { ...fw, photo: forLink ? '' : (f.photo || '') }, ings: [...ids].filter(i => ING[i] && ING[i].custom).map(i => ({ id: i, n: ING[i].n, c: ING[i].c, a: ING[i].a })), recipes: Object.values(out).map(r => forLink ? { ...r, photo: '' } : r) };
+}
+async function shareFw(kind) {
+  const f = cfw.find(x => cur && x.id === cur.id), msg = document.getElementById('shmsg'); if (!f || !msg) return;
+  const say = (t, copy) => { document.querySelectorAll('.cp').forEach(x => x.remove()); msg.textContent = t; if (copy) { const ta = document.createElement('textarea'); ta.className = 'cp'; ta.readOnly = true; ta.value = copy; msg.after(ta); ta.focus(); ta.select(); } };
+  try {
+    if (kind === 'link') {
+      const url = location.href.split('#')[0] + '#/import=' + await pack(await fwBundle(f, true));
+      if (url.length > 7000) return say('This framework is too big for a link. Use the file option instead.');
+      if (isMobile && navigator.share) { try { await navigator.share({ title: f.name, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(url); say('Link copied. Paste it into a chat.'); } catch (e) { say('Copy it from the box below:', url); } return;
+    }
+    const json = JSON.stringify(await fwBundle(f, false)), base = (f.name.replace(/[^\w\u0600-\u06FF]+/g, '-').slice(0, 40) || 'framework') + '.fkframework';
+    if (kind === 'file' && isMobile && navigator.share && navigator.canShare) {
+      const file = new File([json], base + '.txt', { type: 'text/plain' });
+      if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: f.name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = base + '.json'; a.click();
+    say('Saved to your Downloads folder. Your friend opens Frameworks, taps Import framework and picks the file.');
+  } catch (e) { say('Sharing did not work here (' + (e.name || 'error') + '). Try another option.'); }
+}
+function showImportFw(d) {
+  cur = null; const f = d && d.fw, ok = d && d.app === 'framework-kitchen' && f && Array.isArray(f.slots) && f.slots.length;
+  if (!ok) { app.innerHTML = '<h1>Import</h1><p class="sub">This link or file is not a Framework Kitchen framework.</p><a class="btn" href="#/">Back to frameworks</a>'; return; }
+  pend = d;
+  app.innerHTML = `<h1>Add this framework?</h1><p class="sub">Someone shared it with you.</p><section class="today"><h2 dir="auto">${esc(String(f.name || 'Framework'))}</h2><p class="sub" dir="auto">${esc(String(f.blurb || ''))}</p><ul class="ing">${f.slots.slice(0, 12).map(x => `<li dir="auto">${esc(String(x[0] || ''))}</li>`).join('')}</ul></section><div class="acts"><button class="btn" data-doimpfw="1">Add to my frameworks</button><a class="ghost" href="#/">Cancel</a></div>`;
+}
+async function importFw(d) {
+  const f = d.fw, idmap = {};
+  (d.ings || []).forEach(x => {
+    if (!x || !/^[\w-]+$/.test(String(x.id)) || ING[x.id]) return;
+    const nm = String(x.n || '').slice(0, 40), ex = Object.values(ING).find(y => norm(y.n) === norm(nm)); if (ex) { idmap[x.id] = ex.id; return; }
+    const g = { id: x.id, n: cap(nm || 'Ingredient'), c: K.categories.some(c => c[0] === x.c) ? x.c : 'other', a: (Array.isArray(x.a) ? x.a : []).map(a => String(a).slice(0, 40)).slice(0, 20), custom: 1 }; ING[g.id] = g; customs.push(g);
+  });
+  saveIng();
+  let rmap = {}; const rs = Array.isArray(d.recipes) ? d.recipes.filter(r => r && r.id && r.title) : [];
+  if (rs.length) { await importBundle({ app: 'framework-kitchen', recipes: rs, root: rs[0].id }); rmap = lastIdm; }
+  const remap = x => { if (x[0] === '@') return '@' + (rmap[x.slice(1)] || x.slice(1)); const [k, ...rest] = x.split('|'); return k.split('+').map(i => idmap[i] || i).join('+') + (rest.length ? '|' + rest.join('|') : ''); };
+  const slots = f.slots.slice(0, 12).map(x => [String(x[0] || '').slice(0, 40), K.categories.some(c => c[0] === x[1]) ? x[1] : 'other', String(x[2] || '').split(',').slice(0, 100).map(y => y.trim()).filter(Boolean).map(remap).filter(validOpt).join(',')]).filter(x => x[2]);
+  if (!slots.length) { alert('Nothing in this framework could be added.'); return; }
+  const def = { id: 'my-' + Date.now().toString(36), name: String(f.name || 'Framework').slice(0, 60), blurb: String(f.blurb || '').slice(0, 300), tags: parseTags(String(f.tags || '')).join(','), how: (Array.isArray(f.how) ? f.how : []).map(x => String(x).slice(0, 300)).slice(0, 10), tip: String(f.tip || '').slice(0, 300), img: IMG[f.img] ? f.img : '', photo: /^data:image\//.test(f.photo || '') && f.photo.length < 400000 ? f.photo : '', slots };
+  const prev = cfw; cfw = [...cfw, def];
+  if (!saveFw()) { cfw = prev; alert('There is not enough space on this device to add this framework.'); return; }
+  pend = null; buildD(); location.hash = '#/' + def.id;
+}
+
+// ---- v2.10: favorite frameworks, deleting your own ingredients ----
+let fwfav = ls('fk-fwfav', []);
+const isFwFav = id => fwfav.includes(id);
+function delIng(id) {
+  customs = customs.filter(x => x.id !== id); delete ING[id]; saveIng();
+  Object.values(extras).forEach(m => Object.keys(m).forEach(k => m[k] = m[k].filter(x => x !== id))); save();
+  have = have.filter(h => h !== id); sset('fk-have2', have); always = always.filter(h => h !== id); sset('fk-always', always);
+  cfw = cfw.map(f => ({ ...f, slots: f.slots.map(([n, c, o]) => [n, c, o.split(',').filter(x => x[0] === '@' || !x.split('|')[0].split('+').includes(id)).join(',')]) })); saveFw(); buildD();
+}
+app.addEventListener('click', e => {
+  const st = e.target.closest('[data-fstar]');
+  if (st) {
+    const id = st.dataset.fstar; fwfav = isFwFav(id) ? fwfav.filter(x => x !== id) : [...fwfav, id]; sset('fk-fwfav', fwfav);
+    if (document.getElementById('fl')) return flist();
+    st.setAttribute('aria-pressed', isFwFav(id)); st.textContent = isFwFav(id) ? '★' : '☆'; return;
+  }
+  const d = e.target.closest('[data-hdel]');
+  if (d) {
+    const g = ING[d.dataset.hdel]; if (!g || !confirm('Delete “' + g.n + '”? It is removed from your pantry and from every framework.')) return;
+    delIng(g.id); if (!customs.length && pcat === '*mine') { pcat = ''; return pantry(); } plist();
+  }
+});
+
 function route() {
-  const [a, b, c] = location.hash.slice(2).split('/');
+  const [a, b, c] = location.hash.slice(2).split('/'); app.classList.remove('still');
   if (a !== 'pantry') { pres = false; pq = ''; pcat = ''; }
   const key = { recipes: 'r', r: 'r', pantry: 'p', plan: 'm', grocery: 'm', subs: 'p', settings: 's' }[a] || 'f';
   document.querySelectorAll('nav a').forEach(l => l.toggleAttribute('aria-current', l.dataset.n === key));
   const f = D.find(x => x.id === a);
-  const go = a.startsWith('import=') ? importView(a.slice(7)) : a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'subs' ? subsView() : a === 'grocery' ? groceryView() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : c === 'compare' ? compareView(b) : recipe(b)) : (f ? detail(f) : home());
+  const go = a.startsWith('import=') ? importView(a.slice(7)) : a === 'recipes' ? recipes() : a === 'pantry' ? pantry() : a === 'subs' ? subsView() : a === 'grocery' ? groceryView() : a === 'settings' ? settingsView() : a === 'plan' ? planner() : a === 'fw' ? fwEditor(b, c) : a === 'r' ? (b === 'new' || c === 'edit' ? editor(b) : c === 'compare' ? compareView(b) : recipe(b)) : (f ? detail(f) : home());
   Promise.resolve(go).then(() => scrollTo(0, 0)).catch(() => { app.innerHTML = '<p class="sub">Saving isn’t available in this browser mode. Open the app in a normal browser window.</p>'; });
 }
 addEventListener('hashchange', route); seed().catch(() => {}).then(route);
